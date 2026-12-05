@@ -103,7 +103,9 @@
       try { tSeen = sessionStorage.getItem('esTeaser') === '1'; } catch (err) {}
       var tTimer = null;
       var tHide = function () { teaserEl.hidden = true; if (tTimer) { clearTimeout(tTimer); tTimer = null; } };
-      if (!tSeen) {
+      var tPath = (location.pathname || '/').replace(/\/index\.html$/, '/');
+      var tAllowed = tPath === '/' || /\/(about|contact)\.html$/.test(tPath);
+      if (!tSeen && tAllowed) {
         setTimeout(function () {
           if (!botPanel || !botPanel.hidden) return;
           teaserEl.hidden = false;
@@ -142,9 +144,9 @@
     var WA = '201000560528';
     var CATS = [['stainless','استانلس ستيل'],['iron','حديد'],['aluminium','ألومنيوم'],['misc','صنفرة وتلميع'],['carbon','صلب وهاردوكس'],['tools','أدوات ولحام'],['brass','نحاس أصفر'],['copper','نحاس أحمر'],['titanium','تيتانيوم'],['services','خدمات']];
     var ADDRS = [
-      ['المكتب الإداري','١٣ ش ورشة القطن، متفرع من ش السبتية، الدور الأول، شقة ١، جنب بنك القاهرة'],
-      ['مخزن السبتية','١٥١ ش السبتية'],
-      ['مخزن قليوب','شارع البيبسي، أول حارة يمين، أمام طيبة لليزر']
+      ['المكتب الإداري','١٣ ش ورشة القطن، متفرع من ش السبتية، الدور الأول، شقة ١، جنب بنك القاهرة','13 شارع ورشة القطن السبتية القاهرة'],
+      ['مخزن السبتية','١٥١ ش السبتية','151 شارع السبتية القاهرة'],
+      ['مخزن قليوب','شارع البيبسي، أول حارة يمين، أمام طيبة لليزر','شارع البيبسي قليوب القليوبية']
     ];
     var HOURS = 'السبت – الخميس: ٩:٣٠ ص – ٦:٠٠ م. الجمعة إجازة.';
     function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
@@ -200,17 +202,17 @@
     function locAns() {
       var h = 'العناوين:';
       ADDRS.forEach(function (a) {
-        h += '<span class="bp-loc"><b>' + esc(a[0]) + '</b>' + esc(a[1]) + '<br><a target="_blank" rel="noopener" href="' + mapsLink(a[0] + ' ' + a[1]) + '">افتح على خرائط جوجل</a></span>';
+        h += '<span class="bp-loc"><b>' + esc(a[0]) + '</b><span class="bp-ad">' + esc(a[1]) + '</span><a target="_blank" rel="noopener" href="' + mapsLink(a[2]) + '">افتح على خرائط جوجل</a></span>';
       });
       h += '<a class="bp-wa" target="_blank" rel="noopener" href="' + waLink('السلام عليكم، محتاج اللوكيشن: ' + ADDRS[0][0] + ' — ' + ADDRS[0][1]) + '">ابعتلي اللوكيشن على واتساب</a>';
       push(h);
     }
     function phoneAns() {
-      push('<strong>أحمد:</strong> <a href="tel:+201000560528" style="color:#0e6f64;font-weight:800">01000560528</a> — ' +
-        '<a target="_blank" rel="noopener" href="' + waLink('السلام عليكم') + '" style="color:#0e6f64;font-weight:800">واتساب</a><br>' +
-        '<strong>الخط الثاني:</strong> <a href="tel:+201000561264" style="color:#0e6f64;font-weight:800">01000561264</a> — ' +
-        '<a target="_blank" rel="noopener" href="https://wa.me/201000561264?text=' + encodeURIComponent('السلام عليكم') + '" style="color:#0e6f64;font-weight:800">واتساب</a><br>' +
-        esc(HOURS));
+      push('<span class="bp-row"><strong>أحمد</strong><a href="tel:+201000560528" dir="ltr">01000560528</a>' +
+        '<a target="_blank" rel="noopener" class="bp-mini" href="' + waLink('السلام عليكم') + '">واتساب</a></span>' +
+        '<span class="bp-row"><strong>الخط الثاني</strong><a href="tel:+201000561264" dir="ltr">01000561264</a>' +
+        '<a target="_blank" rel="noopener" class="bp-mini" href="https://wa.me/201000561264?text=' + encodeURIComponent('السلام عليكم') + '">واتساب</a></span>' +
+        '<span class="bp-hours">' + esc(HOURS) + '</span>');
     }
     function catsAns() {
       var chips = CATS.map(function (c) { return '<a href="/c/' + c[0] + '.html">' + esc(c[1]) + '</a>'; }).join('');
@@ -230,7 +232,8 @@
         h += '<div class="bp-res">';
         res.forEach(function (it) {
           var nm = it[1] ? (it[0] + ' — ' + it[1]) : it[0];
-          h += '<a href="/p.html?c=' + encodeURIComponent(it[2]) + '">' + esc(nm) + (it[2] ? '<span>' + esc(it[2]) + '</span>' : '') + '</a>';
+          var dir = /[\u0600-\u06FF]/.test(nm) ? 'auto' : 'ltr';
+          h += '<a dir="' + dir + '" href="/p.html?c=' + encodeURIComponent(it[2]) + '">' + esc(nm) + (it[2] ? '<span dir="ltr">' + esc(it[2]) + '</span>' : '') + '</a>';
         });
         h += '</div><span style="font-size:11px;color:#7d8b97">السعر بعرض سعر — اضغط على الصنف واطلبه على واتساب.</span>';
         push(h);
