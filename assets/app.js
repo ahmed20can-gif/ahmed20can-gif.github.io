@@ -138,24 +138,129 @@
         botBtn.addEventListener('blur', out);
       }
     }
-    var msgs = {
-      quote: function () { return 'السلام عليكم، محتاج عرض سعر' + (botCtx ? ' لـ: ' + botCtx.name + (botCtx.code ? ' — كود: ' + botCtx.code : '') : ''); },
-      loc: function () { return 'السلام عليكم، محتاج أعرف اللوكيشن بتاعكم'; },
-      phone: function () { return 'السلام عليكم، محتاج رقم للتواصل'; },
-      prod: function () { return 'السلام عليكم، عايز أعرف أكتر عن المنتجات المتاحة'; }
-    };
-    var sendWa = function (text) {
-      var sig = window.NAMEA ? '\n\n— ' + window.NAMEA : '';
-      window.open('https://wa.me/201000560528?text=' + encodeURIComponent(text + sig), '_blank', 'noopener');
-    };
+    /* ---- answering engine (client-side, site data only) ---- */
+    var WA = '201000560528';
+    var CATS = [['stainless','استانلس ستيل'],['iron','حديد'],['aluminium','ألومنيوم'],['misc','صنفرة وتلميع'],['carbon','صلب وهاردوكس'],['tools','أدوات ولحام'],['brass','نحاس أصفر'],['copper','نحاس أحمر'],['titanium','تيتانيوم'],['services','خدمات']];
+    var ADDRS = [
+      ['المكتب الإداري','١٣ ش ورشة القطن، متفرع من ش السبتية، الدور الأول، شقة ١، جنب بنك القاهرة'],
+      ['مخزن السبتية','١٥١ ش السبتية'],
+      ['مخزن قليوب','شارع البيبسي، أول حارة يمين، أمام طيبة لليزر']
+    ];
+    var HOURS = 'السبت – الخميس: ٩:٣٠ ص – ٦:٠٠ م. الجمعة إجازة.';
+    function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+    function norm(s) {
+      return String(s || '').toLowerCase()
+        .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+        .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+        .replace(/[^\w\u0600-\u06FF ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
+    function waLink(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+    function mapsLink(a) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a); }
+    var log = $('#botlog');
+    function push(html, who) {
+      if (!log) return null;
+      var d = document.createElement('div');
+      d.className = 'bp-m ' + (who || 'b');
+      d.innerHTML = html;
+      log.appendChild(d);
+      log.scrollTop = log.scrollHeight;
+      return d;
+    }
+    function ask(text) { push(esc(text), 'u'); answer(text); }
+    var DATA = null, DATAP = null;
+    function loadData() {
+      if (DATAP) return DATAP;
+      DATAP = fetch('/data/index.json').then(function (r) { return r.json(); }).then(function (d) { DATA = d || []; return DATA; })
+        .catch(function () { DATA = []; return DATA; });
+      return DATAP;
+    }
+    function search(q) {
+      if (!DATA) return [];
+      var toks = norm(q).split(' ').filter(function (t) { return t.length > 1; });
+      if (!toks.length) return [];
+      var out = [];
+      for (var i = 0; i < DATA.length; i++) {
+        var it = DATA[i], hay = norm((it[0] || '') + ' ' + (it[1] || ''));
+        var code = String(it[2] || '').toLowerCase(), code2 = String(it[3] || '').toLowerCase();
+        var s = 0, hit = 0;
+        for (var j = 0; j < toks.length; j++) {
+          if (hay.indexOf(toks[j]) >= 0) { s += 2; hit++; }
+          else if (code.indexOf(toks[j]) >= 0 || code2.indexOf(toks[j]) >= 0) { s += 3; hit++; }
+        }
+        if (hit && hit === toks.length) s += 4;
+        if (hit) out.push([s, i]);
+      }
+      out.sort(function (a, b) { return b[0] - a[0]; });
+      return out.slice(0, 6).map(function (x) { return DATA[x[1]]; });
+    }
+    function priceAns() {
+      push('السعر عندنا <strong>بعرض سعر رسمي</strong> حسب الكمية والمقاس وسوق اليوم — مفيش أسعار ثابتة على الموقع.' +
+        '<br><a class="bp-wa" target="_blank" rel="noopener" href="' + waLink('السلام عليكم، محتاج عرض سعر') + '">اطلب عرض سعر على واتساب</a>');
+    }
+    function locAns() {
+      var h = 'العناوين:';
+      ADDRS.forEach(function (a) {
+        h += '<span class="bp-loc"><b>' + esc(a[0]) + '</b>' + esc(a[1]) + '<br><a target="_blank" rel="noopener" href="' + mapsLink(a[0] + ' ' + a[1]) + '">افتح على خرائط جوجل</a></span>';
+      });
+      h += '<a class="bp-wa" target="_blank" rel="noopener" href="' + waLink('السلام عليكم، محتاج اللوكيشن: ' + ADDRS[0][0] + ' — ' + ADDRS[0][1]) + '">ابعتلي اللوكيشن على واتساب</a>';
+      push(h);
+    }
+    function phoneAns() {
+      push('<strong>أحمد:</strong> <a href="tel:+201000560528" style="color:#0e6f64;font-weight:800">01000560528</a> — ' +
+        '<a target="_blank" rel="noopener" href="' + waLink('السلام عليكم') + '" style="color:#0e6f64;font-weight:800">واتساب</a><br>' +
+        '<strong>الخط الثاني:</strong> <a href="tel:+201000561264" style="color:#0e6f64;font-weight:800">01000561264</a> — ' +
+        '<a target="_blank" rel="noopener" href="https://wa.me/201000561264?text=' + encodeURIComponent('السلام عليكم') + '" style="color:#0e6f64;font-weight:800">واتساب</a><br>' +
+        esc(HOURS));
+    }
+    function catsAns() {
+      var chips = CATS.map(function (c) { return '<a href="/c/' + c[0] + '.html">' + esc(c[1]) + '</a>'; }).join('');
+      push('بنشتغل في: <div class="bp-cats">' + chips + '</div>اكتب اسم الصنف أو الكود وأنا أطلعلك اللي عندنا.');
+    }
+    function searchAns(q) {
+      var last = push('بشوف الكتالوج…');
+      loadData().then(function () {
+        var res = search(q);
+        if (last && last.parentNode) last.parentNode.removeChild(last);
+        if (!res.length) {
+          push('مفيش نتيجة للكلمة دي في الكتالوج. جرّب اسم الخامة أو المقاس أو الكود، أو اسألنا على واتساب.' +
+            '<br><a class="bp-wa" target="_blank" rel="noopener" href="' + waLink('السلام عليكم، بدور على: ' + q) + '">اسأل على واتساب</a>');
+          return;
+        }
+        var h = 'لقيت <strong>' + res.length + '</strong> صنف قريب من طلبك:';
+        h += '<div class="bp-res">';
+        res.forEach(function (it) {
+          var nm = it[1] ? (it[0] + ' — ' + it[1]) : it[0];
+          h += '<a href="/p.html?c=' + encodeURIComponent(it[2]) + '">' + esc(nm) + (it[2] ? '<span>' + esc(it[2]) + '</span>' : '') + '</a>';
+        });
+        h += '</div><span style="font-size:11px;color:#7d8b97">السعر بعرض سعر — اضغط على الصنف واطلبه على واتساب.</span>';
+        push(h);
+      });
+    }
+    function answer(text) {
+      var n = ' ' + norm(text) + ' ';
+      var has = function () { for (var i = 0; i < arguments.length; i++) { if (n.indexOf(norm(arguments[i])) >= 0) return true; } return false; };
+      if (has('سعر', 'بكام', 'كام', 'ثمن', 'تسعير', 'عرض سعر', 'اسعار', 'price')) return priceAns();
+      if (has('لوكيشن', 'عنوان', 'مكان', 'فين', 'فرع', 'مخزن', 'خريطة', 'خرايط', 'maps', 'location')) return locAns();
+      if (has('رقم', 'تليفون', 'موبايل', 'اتصل', 'كلمني', 'واتساب', 'وتساب', 'phone')) return phoneAns();
+      if (has('مواعيد', 'مفتوح', 'امتي', 'وقت العمل', 'hours')) { push(esc(HOURS)); return; }
+      if (has('منتجات', 'اقسام', 'بتعملو', 'بتشتغلو', 'خامات')) return catsAns();
+      return searchAns(text);
+    }
     $$('.bp-q button', bot).forEach(function (b) {
-      b.addEventListener('click', function () { var k = b.getAttribute('data-q'); if (msgs[k]) sendWa(msgs[k]()); });
+      b.addEventListener('click', function () {
+        var k = b.getAttribute('data-q');
+        if (k === 'quote') { push(esc('محتاج عرض سعر'), 'u'); priceAns(); }
+        else if (k === 'loc') { push(esc('محتاج أعرف اللوكيشن'), 'u'); locAns(); }
+        else if (k === 'phone') { push(esc('محتاج رقم للتواصل'), 'u'); phoneAns(); }
+        else { push(esc('محتاج أعرف عن منتجاتكم'), 'u'); catsAns(); }
+      });
     });
     var bs = $('#botsend'), btxt = $('#bottext');
     var freeSend = function () {
       var v = (btxt.value || '').trim();
       if (!v) { btxt.focus(); return; }
-      sendWa('السلام عليكم، ' + v);
+      btxt.value = '';
+      ask(v);
     };
     if (bs) bs.addEventListener('click', freeSend);
     if (btxt) btxt.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); freeSend(); } });
