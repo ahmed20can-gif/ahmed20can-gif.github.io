@@ -205,7 +205,19 @@ p{margin:0 0 1em}
 .reveal.in{opacity:1;transform:none}
 
 /* ---------- assistant ---------- */
-.bot{position:fixed;z-index:80;inset-inline-end:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.bot{position:fixed;z-index:80;inset-inline-start:16px;inset-inline-end:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.bot-launch{width:54px;height:54px;border-radius:50%;border:0;padding:0;cursor:pointer;position:relative;
+  background:linear-gradient(160deg,#17a897,#0e6f64);color:#fff;display:grid;place-items:center;
+  box-shadow:0 10px 22px rgba(14,111,100,.34),inset 0 1px 0 rgba(255,255,255,.4);transition:transform .18s,box-shadow .18s}
+.bot-launch:hover{transform:translateY(-1px);box-shadow:0 14px 26px rgba(14,111,100,.4),inset 0 1px 0 rgba(255,255,255,.4)}
+.bot-launch:active{transform:scale(.97)}
+.bot-launch .bl-dot{position:absolute;top:7px;inset-inline-end:7px;width:9px;height:9px;border-radius:50%;background:#ffb35c;border:2px solid #0e6f64}
+.teaser{max-width:204px;background:#fff;border:1px solid #b9c4cd;border-radius:14px;padding:9px 8px 9px 12px;
+  display:flex;align-items:flex-start;gap:6px;box-shadow:0 10px 26px rgba(24,34,43,.16);animation:teaserIn .3s ease both}
+.teaser-t{border:0;background:none;padding:0;margin:0;font:inherit;font-size:13px;font-weight:700;color:#1d2831;
+  text-align:start;cursor:pointer;line-height:1.55}
+.teaser-x{border:0;background:none;color:#7d8b97;font-size:12px;line-height:1;padding:2px;cursor:pointer}
+@keyframes teaserIn{from{opacity:0;transform:translateY(6px) scale(.97)}to{opacity:1;transform:none}}
 .bot-panel{width:min(320px,calc(100vw - 32px));padding:12px 13px 13px;border-radius:16px;border:1px solid rgba(160,175,188,.55);
   background-image:var(--sheen),var(--brushed),linear-gradient(170deg,#fdfefe,#f0f4f7 62%,#e3e9ee);
   box-shadow:0 20px 48px rgba(24,34,43,.28),inset 0 1px 0 #fff;animation:pop .32s ease both;text-align:right}
@@ -237,7 +249,7 @@ p{margin:0 0 1em}
   .slide{transition:opacity .2s}.bot-face,.bot-arrow,.bot-face::before,}
 
 /* ---------- robot figure (hero) ---------- */
-.hero-bot{position:fixed;z-index:70;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-start:10px;width:72px;height:90px;padding:0;border:0;background:none;
+.hero-bot{position:fixed;z-index:70;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-start:auto;inset-inline-end:10px;width:72px;height:90px;padding:0;border:0;background:none;
   cursor:pointer;-webkit-tap-highlight-color:transparent;
   transform:translate3d(calc(var(--tx,0)*8px),calc(var(--ty,0)*5px),0);will-change:transform}
 .hero-bot:focus-visible{outline:2px solid #20272e;outline-offset:6px;border-radius:12px}
@@ -254,12 +266,11 @@ p{margin:0 0 1em}
 .bot-pose.on{opacity:1}
 .hero-bot.is-point .bot-stage{animation:none}
 @media(max-width:760px){.bot-panel{width:min(258px,calc(100vw - 132px))}
-  .sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-start:calc(18px + 68px)}}
-@media(min-width:761px){.sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-end:calc(18px + 116px)}
-  .bot{inset-inline-end:auto;inset-inline-start:16px}}
-@media(min-width:761px){.hero-bot{inset-inline-start:auto;inset-inline-end:20px;bottom:22px;width:110px;height:133px}}
+  .sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-end:calc(18px + 68px)}}
+@media(min-width:761px){.sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-end:calc(18px + 116px)}}
+@media(min-width:761px){.hero-bot{inset-inline-end:20px;bottom:22px;width:110px;height:133px}}
 @media(prefers-reduced-motion:reduce){.bot-stage,.bot-sway,.bot-breathe,.hero-bot,.cta-arrow,.sparks i{animation:none}.bot-pose{transition:none}
-  .slide .bg,.slide .in,.hero-bot,.sparks{transform:none}}
+  .slide .bg,.slide .in,.hero-bot,.sparks{transform:none}.teaser{animation:none}}
 
 .bot-flare{position:absolute;left:26%;top:5%;width:0;height:0;pointer-events:none;opacity:0;animation:flare .5s ease-out .5s 1 both}
 .bot-flare::before{content:"";position:absolute;left:-26px;top:-26px;width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,rgba(255,236,190,.95),rgba(255,160,70,.5) 40%,rgba(255,160,70,0) 70%)}

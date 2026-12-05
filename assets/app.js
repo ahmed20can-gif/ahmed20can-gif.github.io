@@ -89,10 +89,33 @@
     if (!botPanel) return;
     botPoint = open; botPose(); botIdleReset();
     botPanel.hidden = !open;
+    var tz = $('#teaser'); if (tz) tz.hidden = true;
     if (botBtn) botBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    var bl = $('#botlaunch'); if (bl) bl.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   if (bot) {
     if (botBtn) botBtn.addEventListener('click', function (e) { e.preventDefault(); botOpen(botPanel.hidden); });
+    var botLaunch = $('#botlaunch');
+    if (botLaunch) botLaunch.addEventListener('click', function (e) { e.preventDefault(); botOpen(botPanel.hidden); });
+    var teaserEl = $('#teaser'), teaserX = $('#teaserx'), teaserT = $('#teasert');
+    if (teaserEl) {
+      var tSeen = false;
+      try { tSeen = sessionStorage.getItem('esTeaser') === '1'; } catch (err) {}
+      var tTimer = null;
+      var tHide = function () { teaserEl.hidden = true; if (tTimer) { clearTimeout(tTimer); tTimer = null; } };
+      if (!tSeen) {
+        setTimeout(function () {
+          if (!botPanel || !botPanel.hidden) return;
+          teaserEl.hidden = false;
+          try { sessionStorage.setItem('esTeaser', '1'); } catch (err) {}
+          tTimer = setTimeout(tHide, 7000);
+        }, 2000);
+        var onFirstScroll = function () { tHide(); window.removeEventListener('scroll', onFirstScroll); };
+        window.addEventListener('scroll', onFirstScroll, { passive: true });
+      }
+      if (teaserX) teaserX.addEventListener('click', function (e) { e.stopPropagation(); tHide(); });
+      if (teaserT) teaserT.addEventListener('click', function () { tHide(); botOpen(true); });
+    }
     var bx = $('#botx');
     if (bx) bx.addEventListener('click', function (e) { e.preventDefault(); botOpen(false); });
     document.addEventListener('click', function (e) {
