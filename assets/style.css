@@ -363,8 +363,8 @@ p{margin:0 0 1em}
 
 /* hero v2 fixes: column placement + panel size */
 .hero{grid-template-columns:minmax(0,1fr) clamp(280px,26vw,340px)}
-.hero-media{grid-column:2;width:100%;height:clamp(430px,72vh,600px)}
-.hero-body{grid-column:1}
+.hero-media{grid-row:1;grid-column:2;width:100%;height:clamp(430px,72vh,600px)}
+.hero-body{grid-row:1;grid-column:1}
 .hero-vid{object-position:50% 45%}
 @media(max-width:900px){.hero-media{grid-column:auto;width:100%}}
 @media(max-width:760px){
