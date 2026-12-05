@@ -190,8 +190,9 @@ p{margin:0 0 1em}
 
 /* ---------- assistant ---------- */
 .bot{position:fixed;z-index:80;inset-inline-end:16px;bottom:16px;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-.bot-face[aria-expanded="true"]   background-image:var(--sheen),var(--brushed),linear-gradient(170deg,#fbfdfe,#e9eef2 65%,#dde4ea);
-  box-shadow:0 18px 44px rgba(24,34,43,.26);animation:pop .32s ease both}
+.bot-panel{width:min(320px,calc(100vw - 32px));padding:12px 13px 13px;border-radius:16px;border:1px solid rgba(160,175,188,.55);
+  background-image:var(--sheen),var(--brushed),linear-gradient(170deg,#fdfefe,#f0f4f7 62%,#e3e9ee);
+  box-shadow:0 20px 48px rgba(24,34,43,.28),inset 0 1px 0 #fff;animation:pop .32s ease both;text-align:right}
 .bot-panel[hidden]{display:none}
 .bp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:800;color:#18222b;margin-bottom:2px}
 .bp-x{border:1px solid #c6d0d9;background:#fff;width:24px;height:24px;border-radius:50%;cursor:pointer;color:#5d6d7b;font-size:12px;line-height:1;display:grid;place-items:center}
