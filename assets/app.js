@@ -141,20 +141,19 @@
 
   /* ---------- hero parallax ---------- */
   (function () {
-    var hero = document.getElementById('hero') || document.querySelector('.hero');
-    if (!hero || reduced) return;
+    if (reduced) return;
+    var root = document.documentElement;
     var tx = 0, ty = 0, raf = null;
-    function apply() { raf = null; hero.style.setProperty('--tx', tx.toFixed(3)); hero.style.setProperty('--ty', ty.toFixed(3)); }
+    function apply() { raf = null; root.style.setProperty('--tx', tx.toFixed(3)); root.style.setProperty('--ty', ty.toFixed(3)); }
     function set(nx, ny) {
       nx = Math.max(-1, Math.min(1, nx)); ny = Math.max(-1, Math.min(1, ny));
       if (Math.abs(nx - tx) < .004 && Math.abs(ny - ty) < .004) return;
       tx = nx; ty = ny; if (!raf) raf = requestAnimationFrame(apply);
     }
-    hero.addEventListener('pointermove', function (e) {
-      var r = hero.getBoundingClientRect();
-      set((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+    window.addEventListener('pointermove', function (e) {
+      set(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1);
     }, { passive: true });
-    hero.addEventListener('pointerleave', function () { set(0, 0); });
+    document.addEventListener('pointerleave', function () { set(0, 0); });
     window.addEventListener('deviceorientation', function (e) {
       if (e.gamma === null || e.gamma === undefined) return;
       set(e.gamma / 28, -((e.beta || 45) - 45) / 40);
