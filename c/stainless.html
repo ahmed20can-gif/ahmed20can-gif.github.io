@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استانلس ستيل — السبتية استيل لتجارة المعادن</title>
+<meta name="description" content="مواسير وعلب وشيت وزوايا وأعمدة وفلانشات ومحابس استانلس 304 و316 و316L. 2547 صنف. اطلب سعر على واتساب.">
+<meta property="og:title" content="استانلس ستيل — السبتية استيل لتجارة المعادن">
+<meta property="og:description" content="مواسير وعلب وشيت وزوايا وأعمدة وفلانشات ومحابس استانلس 304 و316 و316L. 2547 صنف. اطلب سعر على واتساب.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_EG">
+<meta name="theme-color" content="#0b2545">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<header class="hd"><div class="hd-in">
+  <a class="mark" href="../index.html" aria-label="الرئيسية">س</a>
+  <a class="bn" href="../index.html">السبتية استيل لتجارة المعادن<small>Elsabtiya Steel for Trading Metal</small></a>
+  <nav class="nav"><a href="../about.html">من نحن</a><a href="../contact.html">تواصل</a></nav>
+</div></header>
+
+<div class="wrap"><div class="crumb"><a href="../index.html">الرئيسية</a> / استانلس ستيل</div></div>
+<section class="sec" style="padding-top:8px"><div class="wrap">
+ <h2>استانلس ستيل</h2>
+ <p class="sub">مواسير وعلب وشيت وزوايا وأعمدة وفلانشات ومحابس استانلس 304 و316 و316L. <b style="color:#c1121f">2547 صنف</b>. الأسعار حسب سوق اليوم وتصلك بعرض سعر.</p>
+ <div class="search" style="margin:0 0 12px"><span class="ico">🔍</span><input id="q" type="search" placeholder="ابحث في استانلس ستيل…" autocomplete="off" aria-label="بحث في القسم"></div>
+ <div class="filters" id="fl"></div>
+ <div class="list" id="ls"></div>
+ <div id="more"></div>
+</div></section>
+<section class="band"><div class="wrap">
+  <h2>مش لاقي الصنف؟</h2><p>ابعتلنا الاسم أو المقاس على واتساب ونقولك المتاح والسعر.</p>
+  <a class="btn btn-wa" href="https://wa.me/201000560528" rel="noopener">واتساب 01000560528</a>
+</div></section>
+
+<div class="bar">
+  <a class="btn btn-wa" href="https://wa.me/201000560528?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A7%D9%84%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1" rel="noopener">اطلب سعر واتساب</a>
+  <a class="btn btn-ghost" style="background:#fff;color:#0b2545;border:1px solid #e4e9f0" href="tel:01000560528">اتصل 01000560528</a>
+</div>
+
+<footer><div class="wrap">
+ <div><b>السبتية استيل لتجارة المعادن</b>
+  <div style="direction:ltr;text-align:right;color:#7f92ad;font-size:12px;margin-bottom:8px">Elsabtiya Steel for Trading Metal</div>
+  <div>خامات ومعادن للمصانع والشركات والورش: استانلس، حديد، كاربون استيل، ألومنيوم، تيتانيوم، نحاس أحمر وأصفر، وعدد وأدوات.</div></div>
+ <div><b>تواصل</b>
+  <div><a href="https://wa.me/201000560528">01000560528</a> (واتساب)</div>
+  <div><a href="tel:01000561264">01000561264</a></div>
+  <div><a href="tel:01000549535">01000549535</a></div>
+  <div><a href="mailto:info@elsabtiya.com">info@elsabtiya.com</a></div>
+  <div><a href="mailto:sales1@elsabtiya.com">sales1@elsabtiya.com</a></div></div>
+ <div><b>مواعيد العمل</b>
+  <div>السبت – الخميس</div><div>9:30 ص – 6 م</div><div>الجمعة إجازة</div>
+  <div style="margin-top:8px"><a href="../contact.html">العناوين والفروع</a></div></div>
+</div></footer>
+
+<script src="../assets/app.js"></script>
+<script>
+(function(){
+ var SLUG='stainless',PAGE=60;
+ var ls=document.getElementById('ls'),fl=document.getElementById('fl'),more=document.getElementById('more'),q=document.getElementById('q');
+ var all=[],shown=[],cur='',shownN=0;
+ function esc(s){return (s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]});}
+ function row(it){
+   var h='<div class="item"><div class="t"><b dir="auto">'+esc(it[0])+'</b>';
+   if(it[1]) h+='<span class="e" dir="auto">'+esc(it[1])+'</span>';
+   if(it[2]) h+='<span class="code">كود <bdi>'+esc(it[2])+'</bdi></span>';
+   h+='</div><a class="go" rel="noopener" href="'+wa(it[0],it[2])+'">اطلب سعر</a></div>';
+   return h;}
+ function render(){ ls.innerHTML=shown.slice(0,shownN).map(row).join('');
+   more.innerHTML = shownN<shown.length ? '<button class="loadmore" id="lm">عرض المزيد ('+(shown.length-shownN)+' متبقي)</button>' : '';
+   var b=document.getElementById('lm'); if(b) b.onclick=function(){shownN+=PAGE;render();}; }
+ function apply(){ var v=N(q.value),toks=v.split(' ').filter(Boolean);
+   shown=all.filter(function(it){ if(cur && it[3]!==cur) return false; if(!toks.length) return true;
+     var hay=N(it[0]+' '+(it[1]||'')+' '+(it[2]||''));
+     for(var k=0;k<toks.length;k++) if(hay.indexOf(toks[k])<0) return false; return true; });
+   shownN=PAGE; render(); }
+ function chips(){ var c={},i; for(i=0;i<all.length;i++){ var t=all[i][3]; if(t) c[t]=(c[t]||0)+1; }
+   var keys=Object.keys(c).sort(function(a,b){return c[b]-c[a]});
+   if(!keys.length){fl.style.display='none';return;}
+   var h='<button class="chip on" data-t="">كل الأصناف<span class="n">'+all.length+'</span></button>';
+   for(i=0;i<keys.length;i++) h+='<button class="chip" data-t="'+esc(keys[i])+'">'+esc(keys[i])+'<span class="n">'+c[keys[i]]+'</span></button>';
+   fl.innerHTML=h;
+   fl.addEventListener('click',function(e){ var b=e.target.closest('.chip'); if(!b) return;
+     var cs=fl.querySelectorAll('.chip'); for(var j=0;j<cs.length;j++) cs[j].classList.remove('on');
+     b.classList.add('on'); cur=b.getAttribute('data-t'); apply(); }); }
+ fetch('../data/'+SLUG+'.json').then(function(r){return r.json()}).then(function(d){
+   all=d.items; chips();
+   var p=new URLSearchParams(location.search).get('q'); if(p) q.value=p;
+   apply();
+ });
+ q.addEventListener('input',apply);
+})();
+</script>
+</body></html>
