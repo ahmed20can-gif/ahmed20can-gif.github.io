@@ -237,7 +237,7 @@ p{margin:0 0 1em}
   .slide{transition:opacity .2s}.bot-face,.bot-arrow,.bot-face::before,}
 
 /* ---------- robot figure (hero) ---------- */
-.hero-bot{position:absolute;z-index:4;bottom:6px;inset-inline-start:14px;width:99px;height:120px;padding:0;border:0;background:none;
+.hero-bot{position:absolute;z-index:4;bottom:18px;inset-inline-start:14px;width:99px;height:120px;padding:0;border:0;background:none;
   cursor:pointer;-webkit-tap-highlight-color:transparent;
   transform:translate3d(calc(var(--tx,0)*8px),calc(var(--ty,0)*5px),0);will-change:transform}
 .hero-bot:focus-visible{outline:2px solid #20272e;outline-offset:6px;border-radius:12px}
