@@ -368,8 +368,9 @@ p{margin:0 0 1em}
 .hero-vid{object-position:50% 45%}
 @media(max-width:900px){.hero-media{grid-column:auto;width:100%}}
 @media(max-width:760px){
-  .hero-media{height:min(50vh,430px);min-height:330px}
-  .hero-vid{object-position:50% 6%}
+  .hero-media{height:min(46vh,400px);min-height:320px}
+  .hero-vid{object-position:50% 8%}
+  .hero-body{padding-bottom:18px}
 }
 /* keep the small assistant out of the way while the big warrior is on screen */
 .bot{transition:opacity .35s ease,transform .35s ease}
