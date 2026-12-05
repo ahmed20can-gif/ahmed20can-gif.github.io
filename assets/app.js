@@ -1,15 +1,242 @@
-/* السبتية استيل — أدوات مشتركة */
-function N(s){
-  return (s||'').toString().toLowerCase()
-    .replace(/[\u064B-\u0652\u0640]/g,'')
-    .replace(/[\u0623\u0625\u0622\u0671]/g,'\u0627')
-    .replace(/\u0649/g,'\u064A')
-    .replace(/\u0629/g,'\u0647')
-    .replace(/[\u0660-\u0669]/g,function(d){return String.fromCharCode(d.charCodeAt(0)-1632)})
-    .replace(/[^\u0621-\u064Aa-z0-9]+/g,' ')
-    .trim();
-}
-function wa(name,code){
-  var t='\u0627\u0644\u0633\u0644\u0627\u0645 \u0639\u0644\u064A\u0643\u0645\u060C \u0639\u0627\u064A\u0632 \u0623\u0639\u0631\u0641 \u0633\u0639\u0631: '+name+(code?' \u2014 \u0643\u0648\u062F: '+code:'');
-  return 'https://wa.me/201000560528?text='+encodeURIComponent(t);
-}
+/* السبتية ستيل — سكربت الموقع */
+(function () {
+  'use strict';
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- header ---------- */
+  var hdr = $('.hdr');
+  if (hdr) {
+    var onScroll = function () { hdr.classList.toggle('scrolled', window.scrollY > 12); };
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    var burger = $('.burger'), nav = $('.nav');
+    if (burger && nav) burger.addEventListener('click', function () {
+      var open = nav.classList.toggle('open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  /* ---------- reveal ---------- */
+  var revs = $$('.reveal');
+  if (revs.length) {
+    if (reduced || !('IntersectionObserver' in window)) revs.forEach(function (e) { e.classList.add('in'); });
+    else {
+      var io = new IntersectionObserver(function (es) {
+        es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+      }, { rootMargin: '0px 0px -40px 0px' });
+      revs.forEach(function (e) { io.observe(e); });
+    }
+  }
+
+  /* ---------- hero slider ---------- */
+  var hero = $('.hero');
+  if (hero) {
+    var slides = $$('.slide', hero), dots = $$('.dots button', hero), cur = 0, timer = null;
+    var go = function (n) {
+      cur = (n + slides.length) % slides.length;
+      slides.forEach(function (s, i) { s.classList.toggle('on', i === cur); });
+      dots.forEach(function (d, i) { d.classList.toggle('on', i === cur); d.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+    };
+    var play = function () { if (reduced) return; stop(); timer = setInterval(function () { go(cur + 1); }, 6000); };
+    var stop = function () { if (timer) { clearInterval(timer); timer = null; } };
+    dots.forEach(function (d, i) { d.addEventListener('click', function () { go(i); play(); }); });
+    var pv = $('.arrow.prev', hero), nx = $('.arrow.next', hero);
+    if (pv) pv.addEventListener('click', function () { go(cur - 1); play(); });
+    if (nx) nx.addEventListener('click', function () { go(cur + 1); play(); });
+    hero.addEventListener('mouseenter', stop);
+    hero.addEventListener('mouseleave', play);
+    var x0 = null;
+    hero.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+    hero.addEventListener('touchend', function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 45) go(cur + (dx > 0 ? 1 : -1));
+      x0 = null; play();
+    });
+    go(0); play();
+    document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
+  }
+
+  /* ---------- helpers ---------- */
+  function norm(s) {
+    return (s || '').toString().toLowerCase()
+      .replace(/[\u064B-\u0652\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A').replace(/\u0629/g, '\u0647')
+      .replace(/[\u0660-\u0669]/g, function (d) { return String.fromCharCode(d.charCodeAt(0) - 1632); })
+      .replace(/[^\u0621-\u064Aa-z0-9]+/g, ' ').trim();
+  }
+  function wa(name, code) {
+    var t = 'السلام عليكم، عايز أعرف سعر: ' + name + (code ? ' — كود: ' + code : '');
+    return 'https://wa.me/201000560528?text=' + encodeURIComponent(t);
+  }
+  function esc(s) {
+    return (s || '').toString().replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function itemCard(it) {
+    var art = (window.ART && window.ART[it.a]) || '';
+    var nm = it.ar || it.en || '';
+    var href = '/p.html?c=' + encodeURIComponent(it.id || it.code || '');
+    return '<article class="item">' +
+      '<a href="' + href + '" aria-label="' + esc(nm) + '">' + art + '</a>' +
+      '<h3 class="nm"><a href="' + href + '">' + esc(nm) + '</a></h3>' +
+      (it.en && it.en !== nm ? '<div class="en">' + esc(it.en) + '</div>' : '') +
+      (it.code ? '<div class="code mono">' + esc(it.code) + '</div>' : '') +
+      '<a class="go wa" href="' + wa(nm, it.code) + '" target="_blank" rel="noopener">اطلب سعر واتساب</a>' +
+      '</article>';
+  }
+  window.__site = { norm: norm, wa: wa, esc: esc, itemCard: itemCard };
+
+  /* ---------- home search ---------- */
+  var hq = $('#q'), hres = $('#res');
+  if (hq && hres) {
+    var idx = null, T = null, loading = false;
+    var load = function (cb) {
+      if (idx) return cb();
+      if (loading) return;
+      loading = true;
+      Promise.all([
+        fetch('/data/tables.json').then(function (r) { return r.json(); }),
+        fetch('/data/index.json').then(function (r) { return r.json(); })
+      ]).then(function (a) {
+        T = a[0];
+        idx = a[1].map(function (row) {
+          var ci = row[4], si = row[5];
+          return { ar: row[0], en: row[1], id: row[2], code: row[3], cat: T.c[ci],
+                   s: (T.s[T.c[ci]] || [])[si], a: (T.k[T.c[ci]] || [])[si] };
+        });
+        loading = false; cb();
+      }).catch(function () { loading = false; });
+    };
+    var render = function (q) {
+      var t = norm(q);
+      if (t.length < 2) { hres.innerHTML = ''; hres.hidden = true; return; }
+      var out = [], seen = 0;
+      for (var i = 0; i < idx.length && out.length < 24; i++) {
+        var it = idx[i];
+        var hay = norm(it.ar + ' ' + it.en + ' ' + it.code);
+        if (hay.indexOf(t) > -1) { out.push(it); }
+      }
+      hres.hidden = false;
+      hres.innerHTML = out.length
+        ? out.map(function (it) { return itemCard(it); }).join('')
+        : '<p class="empty">مفيش نتائج للبحث ده. جرّب كلمة تانية أو <a href="contact.html" style="color:var(--accent);font-weight:700">كلمنا على واتساب</a>.</p>';
+    };
+    var deb;
+    hq.addEventListener('input', function () {
+      var v = hq.value;
+      clearTimeout(deb);
+      deb = setTimeout(function () { load(function () { render(v); }); }, 180);
+    });
+    hq.addEventListener('focus', function () { load(function () { if (hq.value) render(hq.value); }); });
+  }
+
+  /* ---------- category page ---------- */
+  var catRoot = $('#catroot');
+  if (catRoot) {
+    var slug = catRoot.getAttribute('data-cat');
+    var SUBS = window.SUBS || [], ARTK = window.ARTK || [];
+    var mk = function (row) {
+      var si = row[4] || 0, su = SUBS[si] || ['', ''];
+      return { ar: row[0], en: row[1], id: row[2], code: row[3], cat: slug, s: su[0], subAr: su[1], a: ARTK[si] };
+    };
+    var first = (window.FIRST || []).map(mk);
+    var all = null, sub = '', q = '';
+    var grid = $('#grid'), more = $('#more'), cnt = $('#count');
+    var items = first.slice();
+    var draw = function () {
+      var list = items.filter(function (it) {
+        if (sub && it.s !== sub) return false;
+        if (q) {
+          var hay = norm((it.ar || '') + ' ' + (it.en || '') + ' ' + (it.code || ''));
+          if (hay.indexOf(q) < 0) return false;
+        }
+        return true;
+      });
+      grid.innerHTML = list.length ? list.map(function (it) { return itemCard(it); }).join('')
+        : '<p class="empty">مفيش منتجات مطابقة هنا.</p>';
+      if (cnt) cnt.textContent = list.length + ' منتج' + (q || sub ? '' : ' من إجمالي ' + (window.TOTAL || list.length));
+      if (more) more.hidden = !!(q || sub) || items.length >= (window.TOTAL || 0);
+    };
+    var fetchAll = function (cb) {
+      if (all) return cb();
+      fetch('/data/' + slug + '.json').then(function (r) { return r.json(); }).then(function (d) {
+        all = d.map(mk); items = all; cb();
+      }).catch(function () { cb(); });
+    };
+    if (more) more.addEventListener('click', function () {
+      fetchAll(function () { if (more) more.hidden = true; draw(); });
+    });
+    $$('.chip').forEach(function (c) {
+      c.addEventListener('click', function () {
+        $$('.chip').forEach(function (x) { x.classList.remove('on'); });
+        c.classList.add('on');
+        sub = c.getAttribute('data-sub') || '';
+        fetchAll(draw);
+        if (!all) draw();
+      });
+    });
+    var cq = $('#cq');
+    if (cq) {
+      var d2;
+      cq.addEventListener('input', function () {
+        clearTimeout(d2);
+        d2 = setTimeout(function () {
+          q = norm(cq.value);
+          if (q && !all) { fetchAll(draw); return; }
+          draw();
+        }, 200);
+      });
+    }
+    draw();
+  }
+
+  /* ---------- product page ---------- */
+  var pdp = $('#pdp');
+  if (pdp) {
+    var params = new URLSearchParams(location.search);
+    var code = params.get('c') || '';
+    var box = $('#pd-body');
+    var shard = function (s) {
+      var h = 0;
+      for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 64;
+      return h;
+    };
+    fetch('/data/p/' + shard(code) + '.json').then(function (r) { return r.json(); }).then(function (d) {
+      var it = null;
+      for (var i = 0; i < d.length; i++) if (d[i].id === code) { it = d[i]; break; }
+      if (!it) {
+        box.innerHTML = '<h1>المنتج مش موجود</h1><p>يمكن الكود اتغير. <a href="/index.html" style="color:var(--accent);font-weight:700">ارجع للرئيسية</a> أو ابحث بالاسم.</p>';
+        return;
+      }
+      document.title = it.ar + ' — السبتية استيل لتجارة المعادن';
+      var desc = $('meta[name=description]');
+      if (desc) desc.setAttribute('content', it.ar + ' — كود ' + it.code + '. اطلب السعر على واتساب.');
+      var nm = it.ar || it.en;
+      var html = '<div class="crumb" style="font-size:12.5px;color:var(--muted);margin-bottom:6px">' +
+        '<a href="/index.html">الرئيسية</a> / <a href="c/' + it.cat + '.html">' + esc((window.SECN || {})[it.cat] || it.cat) + '</a> / ' + esc(it.subAr) + '</div>' +
+        '<span class="tag">' + esc(it.subAr) + '</span>' +
+        '<h1>' + esc(nm) + '</h1>' +
+        (it.en && it.en !== nm ? '<div class="en2">' + esc(it.en) + '</div>' : '') +
+        '<dl class="spec"><dt>الكود</dt><dd class="mono">' + esc(it.code) + '</dd>' +
+        '<dt>القسم</dt><dd>' + esc((window.SECN || {})[it.cat] || it.cat) + '</dd>' +
+        '<dt>النوع</dt><dd>' + esc(it.subAr) + '</dd>' +
+        (it.type ? '<dt>التصنيف في الكتالوج</dt><dd>' + esc(it.type) + '</dd>' : '') +
+        '</dl>' +
+        '<a class="big-wa" href="' + wa(nm, it.code) + '" target="_blank" rel="noopener">' +
+        '<span style="font-size:19px">✆</span> اطلب سعر على واتساب</a>' +
+        '<p class="note">السعر بيتحدد على حسب سوق اليوم والكمية والمقاس. ابعت الكود على واتساب وهنرد عليك بالسعر والمتاح.</p>';
+      box.innerHTML = html;
+      $('#pd-art').innerHTML = (window.ART && window.ART[it.a]) || '';
+      if (it.rel && it.rel.length) {
+        $('#rel-wrap').hidden = false;
+        $('#rel').innerHTML = it.rel.map(function (r) { return itemCard({ id: r[0], ar: r[1], a: it.a }); }).join('');
+      }
+    }).catch(function () {
+      box.innerHTML = '<h1>حصل خطأ في التحميل</h1><p>حدّث الصفحة أو <a href="/index.html">ارجع للرئيسية</a>.</p>';
+    });
+  }
+})();
