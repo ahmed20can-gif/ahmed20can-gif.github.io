@@ -58,6 +58,57 @@
     document.addEventListener('visibilitychange', function () { document.hidden ? stop() : play(); });
   }
 
+  /* ---------- assistant ---------- */
+  var bot = $('#bot'), botBtn = $('#botbtn'), botPanel = $('#botpanel'), botCtx = null;
+  function botOpen(open) {
+    if (!botPanel) return;
+    botPanel.hidden = !open;
+    if (botBtn) botBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  if (bot) {
+    if (botBtn) botBtn.addEventListener('click', function (e) { e.preventDefault(); botOpen(botPanel.hidden); });
+    var bx = $('#botx');
+    if (bx) bx.addEventListener('click', function (e) { e.preventDefault(); botOpen(false); });
+    document.addEventListener('click', function (e) {
+      if (!botPanel || botPanel.hidden) return;
+      if (!bot.contains(e.target)) botOpen(false);
+    });
+    var head = $('#bothead'), eyeL = $('#eyeL'), eyeR = $('#eyeR');
+    if (head && !reduced) {
+      window.addEventListener('mousemove', function (e) {
+        var r = botBtn.getBoundingClientRect();
+        var dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 280));
+        var dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 280));
+        head.style.transform = 'rotate(' + (dx * 9).toFixed(1) + 'deg) translate(' + (dx * 2).toFixed(1) + 'px,' + (dy * 1.5).toFixed(1) + 'px)';
+        var t = 'translate(' + (dx * 3.4).toFixed(1) + 'px,' + (dy * 2.2).toFixed(1) + 'px)';
+        if (eyeL) eyeL.style.transform = t;
+        if (eyeR) eyeR.style.transform = t;
+      }, { passive: true });
+    }
+    var msgs = {
+      quote: function () { return 'السلام عليكم، محتاج عرض سعر' + (botCtx ? ' لـ: ' + botCtx.name + (botCtx.code ? ' — كود: ' + botCtx.code : '') : ''); },
+      loc: function () { return 'السلام عليكم، محتاج أعرف اللوكيشن بتاعكم'; },
+      phone: function () { return 'السلام عليكم، محتاج رقم للتواصل'; },
+      prod: function () { return 'السلام عليكم، عايز أعرف أكتر عن المنتجات المتاحة'; }
+    };
+    var sendWa = function (text) {
+      var sig = window.NAMEA ? '\n\n— ' + window.NAMEA : '';
+      window.open('https://wa.me/201000560528?text=' + encodeURIComponent(text + sig), '_blank', 'noopener');
+    };
+    $$('.bp-q button', bot).forEach(function (b) {
+      b.addEventListener('click', function () { var k = b.getAttribute('data-q'); if (msgs[k]) sendWa(msgs[k]()); });
+    });
+    var bs = $('#botsend'), btxt = $('#bottext');
+    var freeSend = function () {
+      var v = (btxt.value || '').trim();
+      if (!v) { btxt.focus(); return; }
+      sendWa('السلام عليكم، ' + v);
+    };
+    if (bs) bs.addEventListener('click', freeSend);
+    if (btxt) btxt.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); freeSend(); } });
+  }
+  function botCtxSet(name, code) { botCtx = { name: name, code: code }; }
+
   /* ---------- helpers ---------- */
   function norm(s) {
     return (s || '').toString().toLowerCase()
@@ -231,6 +282,7 @@
         '<p class="note">السعر بيتحدد على حسب سوق اليوم والكمية والمقاس. ابعت الكود على واتساب وهنرد عليك بالسعر والمتاح.</p>';
       box.innerHTML = html;
       $('#pd-art').innerHTML = (window.ART && window.ART[it.a]) || '';
+      botCtxSet(nm, it.code);
       if (it.rel && it.rel.length) {
         $('#rel-wrap').hidden = false;
         $('#rel').innerHTML = it.rel.map(function (r) { return itemCard({ id: r[0], ar: r[1], a: it.a }); }).join('');
