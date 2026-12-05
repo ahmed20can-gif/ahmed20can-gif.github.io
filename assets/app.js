@@ -60,7 +60,7 @@
 
   /* ---------- assistant ---------- */
   var bot = $('#bot'), botBtn = $('#botbtn'), botPanel = $('#botpanel'), botCtx = null;
-  var botPoses = bot ? $$('.bot-pose', bot) : [];
+  var botPoses = $$('.bot-pose');
   var botCur = 1, botPoint = false, botSit = false, botSwing = false, botIdleT = null, botIdleAt = 0;
   function botPose() {
     var want = (botPoint || botSwing) ? 2 : (botSit ? 5 : 1);
@@ -97,7 +97,7 @@
     if (bx) bx.addEventListener('click', function (e) { e.preventDefault(); botOpen(false); });
     document.addEventListener('click', function (e) {
       if (!botPanel || botPanel.hidden) return;
-      if (!bot.contains(e.target)) botOpen(false);
+      if (!bot.contains(e.target) && !(botBtn && botBtn.contains(e.target))) botOpen(false);
     });
     botPose();
     if (!reduced) {
@@ -138,6 +138,28 @@
     if (btxt) btxt.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); freeSend(); } });
   }
   function botCtxSet(name, code) { botCtx = { name: name, code: code }; }
+
+  /* ---------- hero parallax ---------- */
+  (function () {
+    var hero = document.getElementById('hero') || document.querySelector('.hero');
+    if (!hero || reduced) return;
+    var tx = 0, ty = 0, raf = null;
+    function apply() { raf = null; hero.style.setProperty('--tx', tx.toFixed(3)); hero.style.setProperty('--ty', ty.toFixed(3)); }
+    function set(nx, ny) {
+      nx = Math.max(-1, Math.min(1, nx)); ny = Math.max(-1, Math.min(1, ny));
+      if (Math.abs(nx - tx) < .004 && Math.abs(ny - ty) < .004) return;
+      tx = nx; ty = ny; if (!raf) raf = requestAnimationFrame(apply);
+    }
+    hero.addEventListener('pointermove', function (e) {
+      var r = hero.getBoundingClientRect();
+      set((e.clientX - r.left) / r.width * 2 - 1, (e.clientY - r.top) / r.height * 2 - 1);
+    }, { passive: true });
+    hero.addEventListener('pointerleave', function () { set(0, 0); });
+    window.addEventListener('deviceorientation', function (e) {
+      if (e.gamma === null || e.gamma === undefined) return;
+      set(e.gamma / 28, -((e.beta || 45) - 45) / 40);
+    }, { passive: true });
+  })();
 
   /* ---------- helpers ---------- */
   function norm(s) {
