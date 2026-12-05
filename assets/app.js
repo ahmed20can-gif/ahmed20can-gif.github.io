@@ -60,10 +60,34 @@
 
   /* ---------- assistant ---------- */
   var bot = $('#bot'), botBtn = $('#botbtn'), botPanel = $('#botpanel'), botCtx = null;
+  var botPoses = bot ? $$('.bot-pose', bot) : [];
+  var botCur = 1, botPoint = false, botSit = false, botSwing = false, botIdleT = null, botIdleAt = 0;
+  function botPose() {
+    var want = (botPoint || botSwing) ? 2 : (botSit ? 5 : 1);
+    if (want !== botCur) {
+      botCur = want;
+      botPoses.forEach(function (im) { im.classList.toggle('on', im.getAttribute('data-pose') === String(want)); });
+    }
+    if (botBtn) botBtn.classList.toggle('is-point', want === 2);
+  }
+  function botSwingOnce() {
+    if (!bot || reduced || botPoint || botSit) return;
+    botSwing = true; botPose();
+    setTimeout(function () { botSwing = false; botPose(); }, 1200);
+  }
+  function botIdleReset() {
+    var now = Date.now();
+    if (now - botIdleAt < 900) return;
+    botIdleAt = now;
+    if (botSit) { botSit = false; botPose(); }
+    if (botIdleT) clearTimeout(botIdleT);
+    botIdleT = setTimeout(function () {
+      if (!botPoint && !reduced && botPanel && botPanel.hidden) { botSit = true; botPose(); }
+    }, 45000);
+  }
   function botOpen(open) {
     if (!botPanel) return;
-    var an = document.getElementById('armanim');
-    if (an && an.endElement) { try { if (open) an.endElement(); else an.beginElement(); } catch (er) {} }
+    botPoint = open; botPose(); botIdleReset();
     botPanel.hidden = !open;
     if (botBtn) botBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
@@ -75,21 +99,21 @@
       if (!botPanel || botPanel.hidden) return;
       if (!bot.contains(e.target)) botOpen(false);
     });
-    var head = $('#bothead'), spec = $('#botspec');
-    var bsvg = document.getElementById('botsvg');
-    if (reduced) { var an0 = document.getElementById('armanim'); if (an0) an0.parentNode.removeChild(an0); if (bsvg) bsvg.pauseAnimations && bsvg.pauseAnimations(); }
-    if (botBtn && bsvg && bsvg.pauseAnimations) {
-      botBtn.addEventListener('mouseenter', function () { bsvg.pauseAnimations(); });
-      botBtn.addEventListener('mouseleave', function () { if (botPanel.hidden) bsvg.unpauseAnimations(); });
-    }
-    if (head && !reduced) {
-      window.addEventListener('mousemove', function (e) {
-        var r = botBtn.getBoundingClientRect();
-        var dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 280));
-        var dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 280));
-        head.style.transform = 'rotateY(' + (dx * 32).toFixed(1) + 'deg) rotateX(' + (-dy * 14).toFixed(1) + 'deg)';
-        if (spec) { spec.style.setProperty('--sx', (42 - dx * 38).toFixed(0) + '%'); spec.style.setProperty('--sy', (30 - dy * 26).toFixed(0) + '%'); }
-      }, { passive: true });
+    botPose();
+    if (!reduced) {
+      setInterval(botSwingOnce, 7000);
+      botIdleReset();
+      ['mousemove', 'pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+        document.addEventListener(ev, botIdleReset, { passive: true });
+      });
+      if (botBtn) {
+        var over = function () { botPoint = true; botPose(); };
+        var out = function () { if (botPanel.hidden) { botPoint = false; botPose(); } };
+        botBtn.addEventListener('mouseenter', over);
+        botBtn.addEventListener('mouseleave', out);
+        botBtn.addEventListener('focus', over);
+        botBtn.addEventListener('blur', out);
+      }
     }
     var msgs = {
       quote: function () { return 'السلام عليكم، محتاج عرض سعر' + (botCtx ? ' لـ: ' + botCtx.name + (botCtx.code ? ' — كود: ' + botCtx.code : '') : ''); },
