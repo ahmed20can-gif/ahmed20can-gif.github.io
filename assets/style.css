@@ -28,8 +28,7 @@ p{margin:0 0 1em}
 .hdr.scrolled{box-shadow:0 8px 26px rgba(24,34,43,.18)}
 .hdr .wrap{display:flex;align-items:center;gap:14px;height:68px}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:16px;line-height:1.15}
-.mark{width:42px;height:42px;border-radius:12px;flex:0 0 auto;display:grid;place-items:center;font-size:21px;font-weight:900;color:#fff;
-  background:linear-gradient(145deg,#3a464f,#1b222a);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px rgba(24,34,43,.35)}
+.mark{width:auto;height:44px;flex:0 0 auto;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(24,34,43,.3))}
 .brand b{display:block;font-size:16.5px}
 .brand small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.2px;direction:ltr;text-align:right}
 .nav{margin-inline-start:auto;display:flex;gap:4px;align-items:center}
@@ -197,8 +196,8 @@ p{margin:0 0 1em}
   box-shadow:inset 0 2px 5px #fff,inset 0 -3px 8px rgba(24,34,43,.18),0 10px 26px rgba(24,34,43,.28);
   display:grid;place-items:center;animation:bob 4.2s ease-in-out infinite;transition:transform .2s}
 .bot-face:hover{transform:scale(1.05)}
-.bot-svg{width:66px;height:66px;display:block}
-#bothead{transition:transform .35s cubic-bezier(.2,.7,.3,1);transform-origin:60px 60px}
+.bot-svg{width:auto;height:58px;display:block;filter:drop-shadow(0 3px 3px rgba(24,34,43,.35));animation:nod 7s ease-in-out infinite}
+#bothead{transition:transform .3s cubic-bezier(.2,.7,.3,1);transform-origin:50% 60%}
 #eyeL,#eyeR{transition:transform .12s linear}
 .bot-arrow{position:absolute;inset-inline-start:-6px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;
   display:grid;place-items:center;color:#7a5f34;background:linear-gradient(180deg,#e8d3a6,#c9a86b);border:1px solid #b08d57;
@@ -224,8 +223,9 @@ p{margin:0 0 1em}
 @keyframes halo{0%{transform:scale(.9);opacity:.65}70%{transform:scale(1.22);opacity:0}100%{opacity:0}}
 @keyframes nudge{0%,100%{transform:translateY(-50%) translateX(0)}50%{transform:translateY(-50%) translateX(4px)}}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:none}}
-@media(max-width:520px){.bot{inset-inline-end:12px;bottom:12px}.bot-face{width:64px;height:64px}.bot-svg{width:58px;height:58px}}
+@keyframes nod{0%,80%,100%{translate:0 0;rotate:0deg}86%{translate:0 -2px;rotate:-6deg}92%{translate:0 0;rotate:5deg}}
+@media(max-width:520px){.bot{inset-inline-end:12px;bottom:12px}.bot-face{width:68px;height:68px}.bot-svg{height:54px}}
 @media(prefers-reduced-motion:reduce){
   .ticker .track{animation:none}.slide .bg{transition:none}.reveal{opacity:1;transform:none}
-  .slide{transition:opacity .2s}.bot-face,.bot-arrow,.bot-face::before{animation:none}
+  .slide{transition:opacity .2s}.bot-face,.bot-arrow,.bot-face::before,.bot-svg{animation:none}
 }

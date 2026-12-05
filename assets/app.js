@@ -79,7 +79,7 @@
         var r = botBtn.getBoundingClientRect();
         var dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 280));
         var dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 280));
-        head.style.transform = 'rotate(' + (dx * 9).toFixed(1) + 'deg) translate(' + (dx * 2).toFixed(1) + 'px,' + (dy * 1.5).toFixed(1) + 'px)';
+        head.style.transform = 'perspective(260px) rotateY(' + (dx * 26).toFixed(1) + 'deg) rotateX(' + (-dy * 10).toFixed(1) + 'deg) translateX(' + (dx * 2).toFixed(1) + 'px)';
         var t = 'translate(' + (dx * 3.4).toFixed(1) + 'px,' + (dy * 2.2).toFixed(1) + 'px)';
         if (eyeL) eyeL.style.transform = t;
         if (eyeR) eyeR.style.transform = t;
