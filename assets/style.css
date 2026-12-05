@@ -261,6 +261,12 @@ p{margin:0 0 1em}
 .bp-mini{font-size:11px;font-weight:800;color:#0e6f64;border:1px solid #bcd6d1;border-radius:7px;padding:2px 7px;text-decoration:none}
 .bp-hours{display:block;margin-top:6px;font-size:11.5px;color:#5d6d7b}
 .bp-res a span{direction:ltr;unicode-bidi:isolate}
+.teaser{position:relative}
+.teaser::after{content:"";position:absolute;bottom:-7px;inset-inline-end:26px;width:12px;height:12px;background:#fff;
+  border-inline-end:1px solid #b9c4cd;border-bottom:1px solid #b9c4cd;transform:rotate(45deg)}
+.hero-bot:active{filter:brightness(.93)}
+.hero-bot:active .bot-shadow{opacity:.7}
+@media(max-width:760px){.bp-log{max-height:30vh}}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.95)}to{opacity:1;transform:none}}
 .b-3d{display:block;width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform .28s cubic-bezier(.2,.7,.3,1);will-change:transform}
@@ -276,7 +282,7 @@ p{margin:0 0 1em}
   .slide{transition:opacity .2s}.bot-face,.bot-arrow,.bot-face::before,}
 
 /* ---------- robot figure (hero) ---------- */
-.hero-bot{position:fixed;z-index:70;bottom:calc(18px + env(safe-area-inset-bottom,0px));inset-inline-start:auto;inset-inline-end:10px;width:72px;height:90px;padding:0;border:0;background:none;
+.hero-bot{position:relative;z-index:1;flex:0 0 auto;width:72px;height:90px;padding:0;border:0;background:none;
   cursor:pointer;-webkit-tap-highlight-color:transparent;
   transform:translate3d(calc(var(--tx,0)*8px),calc(var(--ty,0)*5px),0);will-change:transform}
 .hero-bot:focus-visible{outline:2px solid #20272e;outline-offset:6px;border-radius:12px}
@@ -293,9 +299,9 @@ p{margin:0 0 1em}
 .bot-pose.on{opacity:1}
 .hero-bot.is-point .bot-stage{animation:none}
 @media(max-width:760px){.bot-panel{width:min(258px,calc(100vw - 132px))}
-  .sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-end:calc(18px + 68px)}}
-@media(min-width:761px){.sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-end:calc(18px + 116px)}}
-@media(min-width:761px){.hero-bot{inset-inline-end:20px;bottom:22px;width:110px;height:133px}}
+  .sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-start:calc(18px + 78px)}}
+@media(min-width:761px){.sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-start:calc(18px + 116px)}}
+@media(min-width:761px){.hero-bot{width:110px;height:133px}}
 @media(prefers-reduced-motion:reduce){.bot-stage,.bot-sway,.bot-breathe,.hero-bot,.cta-arrow,.sparks i{animation:none}.bot-pose{transition:none}
   .slide .bg,.slide .in,.hero-bot,.sparks{transform:none}.teaser{animation:none}}
 

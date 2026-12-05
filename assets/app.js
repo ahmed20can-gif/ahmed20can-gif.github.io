@@ -156,7 +156,24 @@
         .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
         .replace(/[^\w\u0600-\u06FF ]+/g, ' ').replace(/\s+/g, ' ').trim();
     }
-    function waLink(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
+    function waLink(text, num) { return 'https://wa.me/' + (num || WA) + '?text=' + encodeURIComponent(text); }
+    function hasAny(n, list) { for (var i = 0; i < list.length; i++) { if (n.indexOf(norm(list[i])) >= 0) return true; } return false; }
+    function route(txt) {
+      var n = ' ' + norm(txt) + ' ';
+      if (hasAny(n, ['محبس', 'محابس', 'صمام', 'valve', 'حنفية', 'حنفيه', 'tap'])) return ['201000561264', 'سوزان'];
+      if (hasAny(n, ['فلنجة', 'فلنجه', 'فلنجات', 'فلانشة', 'فلانشات', 'flange'])) return ['2010034413519', 'سامح'];
+      if (hasAny(n, ['مسمار', 'مسامير', 'برغي', 'صامولة', 'bolt', 'screw', 'nut'])) return ['2010034413519', 'سامح'];
+      if (hasAny(n, ['كربون', 'carbon', 'هاردوكس', 'hardox', 'صلب'])) return ['2010034413519', 'سامح'];
+      if (hasAny(n, ['حديد', 'iron', 'a36'])) return ['20100549535', 'أمنية'];
+      if (hasAny(n, ['نحاس', 'copper', 'brass'])) return ['20100561264', 'سوزان'];
+      return ['201000560528', 'أحمد'];
+    }
+    function routeCat(i) {
+      if (i === 1) return ['20100549535', 'أمنية'];
+      if (i === 4) return ['2010034413519', 'سامح'];
+      if (i === 6 || i === 7) return ['20100561264', 'سوزان'];
+      return ['201000560528', 'أحمد'];
+    }
     function mapsLink(a) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(a); }
     var log = $('#botlog');
     function push(html, who) {
@@ -195,9 +212,11 @@
       out.sort(function (a, b) { return b[0] - a[0]; });
       return out.slice(0, 6).map(function (x) { return DATA[x[1]]; });
     }
-    function priceAns() {
+    function priceAns(q) {
+      var r = route(q || '');
+      var what = q ? ('عرض سعر: ' + q) : 'عرض سعر';
       push('السعر عندنا <strong>بعرض سعر رسمي</strong> حسب الكمية والمقاس وسوق اليوم — مفيش أسعار ثابتة على الموقع.' +
-        '<br><a class="bp-wa" target="_blank" rel="noopener" href="' + waLink('السلام عليكم، محتاج عرض سعر') + '">اطلب عرض سعر على واتساب</a>');
+        '<br><a class="bp-wa" target="_blank" rel="noopener" data-wa="' + r[0] + '" href="' + waLink('السلام عليكم، محتاج ' + what, r[0]) + '">اطلب عرض سعر على واتساب — ' + esc(r[1]) + '</a>');
     }
     function locAns() {
       var h = 'العناوين:';
@@ -225,7 +244,7 @@
         if (last && last.parentNode) last.parentNode.removeChild(last);
         if (!res.length) {
           push('مفيش نتيجة للكلمة دي في الكتالوج. جرّب اسم الخامة أو المقاس أو الكود، أو اسألنا على واتساب.' +
-            '<br><a class="bp-wa" target="_blank" rel="noopener" href="' + waLink('السلام عليكم، بدور على: ' + q) + '">اسأل على واتساب</a>');
+            '<br><a class="bp-wa" target="_blank" rel="noopener" href="' + waLink('السلام عليكم، بدور على: ' + q, route(q)[0]) + '" data-wa="' + route(q)[0] + '">اسأل على واتساب — ' + esc(route(q)[1]) + '</a>');
           return;
         }
         var h = 'لقيت <strong>' + res.length + '</strong> صنف قريب من طلبك:';
@@ -235,14 +254,17 @@
           var dir = /[\u0600-\u06FF]/.test(nm) ? 'auto' : 'ltr';
           h += '<a dir="' + dir + '" href="/p.html?c=' + encodeURIComponent(it[2]) + '">' + esc(nm) + (it[2] ? '<span dir="ltr">' + esc(it[2]) + '</span>' : '') + '</a>';
         });
-        h += '</div><span style="font-size:11px;color:#7d8b97">السعر بعرض سعر — اضغط على الصنف واطلبه على واتساب.</span>';
+        var top = res[0], r = routeCat(top[4]);
+        var tname = (top[0] || '') + (top[1] ? ' — ' + top[1] : '') + (top[2] ? ' (كود: ' + top[2] + ')' : '');
+        h += '</div><a class="bp-wa" target="_blank" rel="noopener" data-wa="' + r[0] + '" href="' + waLink('السلام عليكم، محتاج عرض سعر: ' + tname, r[0]) + '">اطلب سعر ' + esc(top[0] || 'الصنف') + ' — ' + esc(r[1]) + '</a>' +
+          '<span style="display:block;font-size:11px;color:#7d8b97;margin-top:6px">السعر بعرض سعر — اضغط على الصنف تفاصيله كاملة.</span>';
         push(h);
       });
     }
     function answer(text) {
       var n = ' ' + norm(text) + ' ';
       var has = function () { for (var i = 0; i < arguments.length; i++) { if (n.indexOf(norm(arguments[i])) >= 0) return true; } return false; };
-      if (has('سعر', 'بكام', 'كام', 'ثمن', 'تسعير', 'عرض سعر', 'اسعار', 'price')) return priceAns();
+      if (has('سعر', 'بكام', 'كام', 'ثمن', 'تسعير', 'عرض سعر', 'اسعار', 'price')) return priceAns(text);
       if (has('لوكيشن', 'عنوان', 'مكان', 'فين', 'فرع', 'مخزن', 'خريطة', 'خرايط', 'maps', 'location')) return locAns();
       if (has('رقم', 'تليفون', 'موبايل', 'اتصل', 'كلمني', 'واتساب', 'وتساب', 'phone')) return phoneAns();
       if (has('مواعيد', 'مفتوح', 'امتي', 'وقت العمل', 'hours')) { push(esc(HOURS)); return; }
@@ -252,7 +274,7 @@
     $$('.bp-q button', bot).forEach(function (b) {
       b.addEventListener('click', function () {
         var k = b.getAttribute('data-q');
-        if (k === 'quote') { push(esc('محتاج عرض سعر'), 'u'); priceAns(); }
+        if (k === 'quote') { push(esc('محتاج عرض سعر'), 'u'); priceAns(''); }
         else if (k === 'loc') { push(esc('محتاج أعرف اللوكيشن'), 'u'); locAns(); }
         else if (k === 'phone') { push(esc('محتاج رقم للتواصل'), 'u'); phoneAns(); }
         else { push(esc('محتاج أعرف عن منتجاتكم'), 'u'); catsAns(); }
