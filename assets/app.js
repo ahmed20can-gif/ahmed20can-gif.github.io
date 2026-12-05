@@ -62,6 +62,8 @@
   var bot = $('#bot'), botBtn = $('#botbtn'), botPanel = $('#botpanel'), botCtx = null;
   function botOpen(open) {
     if (!botPanel) return;
+    var an = document.getElementById('armanim');
+    if (an && an.endElement) { try { if (open) an.endElement(); else an.beginElement(); } catch (er) {} }
     botPanel.hidden = !open;
     if (botBtn) botBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
@@ -73,16 +75,20 @@
       if (!botPanel || botPanel.hidden) return;
       if (!bot.contains(e.target)) botOpen(false);
     });
-    var head = $('#bothead'), eyeL = $('#eyeL'), eyeR = $('#eyeR');
+    var head = $('#bothead'), spec = $('#botspec');
+    var bsvg = document.getElementById('botsvg');
+    if (reduced) { var an0 = document.getElementById('armanim'); if (an0) an0.parentNode.removeChild(an0); if (bsvg) bsvg.pauseAnimations && bsvg.pauseAnimations(); }
+    if (botBtn && bsvg && bsvg.pauseAnimations) {
+      botBtn.addEventListener('mouseenter', function () { bsvg.pauseAnimations(); });
+      botBtn.addEventListener('mouseleave', function () { if (botPanel.hidden) bsvg.unpauseAnimations(); });
+    }
     if (head && !reduced) {
       window.addEventListener('mousemove', function (e) {
         var r = botBtn.getBoundingClientRect();
         var dx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / 280));
         var dy = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / 280));
-        head.style.transform = 'perspective(260px) rotateY(' + (dx * 26).toFixed(1) + 'deg) rotateX(' + (-dy * 10).toFixed(1) + 'deg) translateX(' + (dx * 2).toFixed(1) + 'px)';
-        var t = 'translate(' + (dx * 3.4).toFixed(1) + 'px,' + (dy * 2.2).toFixed(1) + 'px)';
-        if (eyeL) eyeL.style.transform = t;
-        if (eyeR) eyeR.style.transform = t;
+        head.style.transform = 'rotateY(' + (dx * 32).toFixed(1) + 'deg) rotateX(' + (-dy * 14).toFixed(1) + 'deg)';
+        if (spec) { spec.style.setProperty('--sx', (42 - dx * 38).toFixed(0) + '%'); spec.style.setProperty('--sy', (30 - dy * 26).toFixed(0) + '%'); }
       }, { passive: true });
     }
     var msgs = {
