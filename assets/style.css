@@ -414,3 +414,4 @@ p{margin:0 0 1em}
   .hero .slide h1{font-size:clamp(20px,3.6vw,26px)}
   .hero .slide p{font-size:13.5px}
 }
+@media(max-width:760px){.ftr{padding-bottom:86px}}
