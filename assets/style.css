@@ -445,3 +445,8 @@ p{margin:0 0 1em}
   .wa-fab span{display:none}
   .wa-fab{padding:11px;border-radius:50%}
 }
+@media (orientation:landscape) and (max-height:520px){
+  .hero{grid-template-columns:minmax(0,1fr) minmax(120px,30%)}
+  .hero .slide h1{font-size:clamp(20px,2.6vw,25px)}
+  .hero .slide .kick{margin-bottom:4px}
+}
