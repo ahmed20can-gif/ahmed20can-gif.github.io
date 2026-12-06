@@ -17204,50 +17204,59 @@
   }
  },
  "categories": {
-  "tube": {
-   "path": "/assets/img/cat/tube.jpg",
-   "from": "/assets/img/products/3389.jpg",
-   "name": "stainless-steel-rectangle-tube-304-316"
+  "cat1060": {
+   "name": "بقلاوة",
+   "slug": "بقلاوة",
+   "path": "/assets/img/cat/cat1060.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2022/05/images.jpeg"
   },
-  "coil": {
-   "path": "/assets/img/cat/coil.jpg",
-   "from": "/assets/img/products/4507.jpg",
-   "name": "mix-flap-wheel-with-shaft-6-mm-أكس-صنفرة-ولبادمقاسات-مختلفة"
+  "cat1078": {
+   "name": "خوص حديد",
+   "slug": "خوص-حديد",
+   "path": "/assets/img/cat/cat1078.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/11/steel-flat-bar-1.jpg"
   },
-  "bolt": {
-   "path": "/assets/img/cat/bolt.jpg",
-   "from": "/assets/img/products/6999.jpg",
-   "name": "مسمار-تثبيت-زجاج-على-الحائط-38مم-استانلس"
+  "cat594": {
+   "name": "خوص نحاس احمر",
+   "slug": "خوص-نحاس-احمر",
+   "path": "/assets/img/cat/cat594.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2021/03/copper-ba3.jpg"
   },
-  "elbow": {
-   "path": "/assets/img/cat/elbow.jpg",
-   "from": "/assets/img/products/11044.jpg",
-   "name": "كوع-استانلس-استيل-مط-لحام-316-90ج-40-12بوصة-stainless-steel-bu-2"
+  "cat371": {
+   "name": "لوح نحاس",
+   "slug": "لوح-نحاس",
+   "path": "/assets/img/cat/cat371.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2023/04/Copper-Yellow-Sheet-1-2.jpg"
   },
-  "reducer": {
-   "path": "/assets/img/cat/reducer.jpg",
-   "from": "/assets/img/products/14421.jpg",
-   "name": "بوش-قلاووظ-استانلس-316-11-4-1-316-s-s-hex-bushing-thread-reducer-111-4inch-نسخة"
+  "cat575": {
+   "name": "مواسير سيملس كاربون استيل",
+   "slug": "مواسير-سيملس-كاربون-استيل",
+   "path": "/assets/img/cat/cat575.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2022/01/seamless-carbon-steel.8-inchPNG.png"
   },
-  "perf": {
-   "path": "/assets/img/cat/perf.jpg",
-   "from": "/assets/img/products/7274.jpg",
-   "name": "perforated-stainless-steel-uncoverd-304-hole-size1-50mm-c-2-5-mm-1000-mm-x-2000-x0-8-mm-لوح-استانلس-استيل-م"
+  "cat1061": {
+   "name": "مواسير سيمليس",
+   "slug": "مواسير-سيمليس",
+   "path": "/assets/img/cat/cat1061.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2021/10/Stainless-Steel-Tube16-1.jpg"
   },
-  "handrail": {
-   "path": "/assets/img/cat/handrail.jpg",
-   "from": "/assets/img/products/6867.jpg",
-   "name": "كونكشن-متحرك-51مم-304-adjustable-handrail-round-shape"
+  "cat370": {
+   "name": "نحاس احمر",
+   "slug": "نحاس-احمر",
+   "path": "/assets/img/cat/cat370.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2021/03/images.jpg"
   },
-  "bar304": {
-   "path": "/assets/img/cat/bar304.jpg",
-   "from": "/assets/img/products/3664.jpg",
-   "name": "1050-7075-6061-aluminum-flat-bar"
+  "cat319": {
+   "name": "نحاس اصفر",
+   "slug": "نحاس-اصفر",
+   "path": "/assets/img/cat/cat319.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/05/barradelaton.jpg"
   },
-  "bar316": {
-   "path": "/assets/img/cat/bar316.jpg",
-   "from": "/assets/img/products/9935.jpg",
-   "name": "استانليس-316-وردة-10مم-stainless-steel-washer-316-10-mm-2"
+  "cat1068": {
+   "name": "وردة بلدي",
+   "slug": "وردة-بلدي",
+   "path": "/assets/img/cat/cat1068.jpg",
+   "image": "https://elsabtiya.com/wp-content/uploads/2021/10/image_5b438fbdcd01f_flat-washer-700x700-1.jpg"
   }
  }
 }
