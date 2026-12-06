@@ -496,3 +496,18 @@
     });
   }
 })();
+
+/* v5: sticky WhatsApp CTA on every page */
+(function(){
+  try{
+    if(document.querySelector('.wa-fab')) return;
+    var a=document.createElement('a');
+    a.className='wa-fab';
+    a.href='https://wa.me/201000560528';
+    a.target='_blank';
+    a.rel='noopener';
+    a.setAttribute('aria-label','اطلب سعر على واتساب');
+    a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg><span>اطلب سعر واتساب</span>';
+    document.body.appendChild(a);
+  }catch(e){}
+})();

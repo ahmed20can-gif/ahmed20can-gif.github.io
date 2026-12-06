@@ -376,3 +376,41 @@ p{margin:0 0 1em}
 .bot{transition:opacity .35s ease,transform .35s ease}
 .bot.bot-away{opacity:0;transform:translateY(10px);pointer-events:none}
 @media(prefers-reduced-motion:reduce){.bot{transition:none}}
+
+/* ===== v5: phone fixes, sticky WhatsApp CTA, footer readability ===== */
+.wa-fab{position:fixed;inset-inline-start:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:70;
+  display:inline-flex;align-items:center;gap:9px;padding:11px 16px;border-radius:999px;
+  background:var(--wa);color:#fff;font-weight:800;font-size:14.5px;text-decoration:none;
+  box-shadow:0 10px 26px rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.28);-webkit-tap-highlight-color:transparent}
+.wa-fab:active{transform:scale(.97)}
+.wa-fab svg{width:19px;height:19px;flex:0 0 auto;fill:currentColor}
+.wa-fab span{white-space:nowrap}
+@media(max-width:760px){.wa-fab{padding:10px 14px;font-size:14px;inset-inline-start:12px}}
+
+.ftr{background:#111a21;background-image:none;color:#d7e3ec}
+.ftr h4{color:#fff}
+.ftr a{color:#e3edf4;text-decoration:none}
+.ftr a:hover{color:#fff;text-decoration:underline}
+.ftr .cols p{color:#c9d7e2}
+.ftr .cols ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.ftr .cols ul li{margin:0}
+.ftr .cols ul a{display:block;padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.14);font-size:13px;line-height:1.35}
+.ftr .cols ul a:hover{background:rgba(255,255,255,.13);text-decoration:none}
+.ftr .bot{border-top-color:rgba(255,255,255,.16);opacity:1;color:#b9c8d4}
+
+@media(max-width:760px){
+  .hero-media{height:min(38vh,340px);min-height:230px}
+  .hero-body{padding:0 16px 22px}
+  .hero .slide h1{font-size:clamp(23px,6.4vw,30px);line-height:1.2}
+  .hero .slide p{font-size:14.5px;line-height:1.55}
+  .hero .brandline{font-size:11.5px}
+  .hero .btns{gap:9px;margin-top:12px}
+  .hero .dots{margin-top:12px}
+  .hero .kick{font-size:12px}
+}
+@media(max-width:760px) and (orientation:landscape){
+  .hero-media{height:min(54vh,230px);min-height:170px}
+  .hero .slide h1{font-size:clamp(20px,3.6vw,26px)}
+  .hero .slide p{font-size:13.5px}
+}
