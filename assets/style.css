@@ -415,3 +415,15 @@ p{margin:0 0 1em}
   .hero .slide p{font-size:13.5px}
 }
 @media(max-width:760px){.ftr{padding-bottom:86px}}
+/* landscape phones: use the stacked phone layout, not the desktop grid */
+@media (orientation:landscape) and (max-height:520px){
+  .hero{display:block;padding:0;height:auto;min-height:0}
+  .hero-media{width:100%;height:min(58vh,220px);min-height:150px;border-radius:0;box-shadow:none;grid-column:auto}
+  .hero-body{padding:0 16px 14px}
+  .hero .slide h1{font-size:clamp(20px,3.4vw,26px);line-height:1.2}
+  .hero .slide p{font-size:13px;line-height:1.45}
+  .hero .brandline{font-size:11px}
+  .hero .btns{margin-top:8px;gap:8px}
+  .hero .dots{margin-top:8px}
+  .sec .wrap,.strip .wrap,.ftr .wrap,.cat-hero .wrap{padding-inline-start:18px}
+}
