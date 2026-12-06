@@ -17022,6 +17022,11 @@
    "image": "https://elsabtiya.com/wp-content/uploads/2021/10/grip-din741.jpg",
    "path": "/assets/img/products/9644.jpg"
   },
+  "steel-angle-1006310-mm-زوايا36-حديد-100636-طول-6مترmm-مجلفنه-ساخن": {
+   "name": "steel-angle-1006310-mm-زوايا36-حديد-100636-طول-6مترmm-مجلفنه-ساخن",
+   "image": "https://elsabtiya.com/wp-content/uploads/2021/08/2899.jpg",
+   "path": "/assets/img/products/6468.jpg"
+  },
   "لوح-استانلس-استيل-تايواني-l316-مط-بارد-4-2-م": {
    "name": "لوح-استانلس-استيل-تايواني-l316-مط-بارد-4-2-م",
    "image": "https://elsabtiya.com/wp-content/uploads/2020/03/stainless-steel-sheet-type-304.jpg",
@@ -17097,10 +17102,20 @@
    "image": "https://elsabtiya.com/wp-content/uploads/2021/10/Stainless-Steel-Tube16.jpg",
    "path": "/assets/img/products/11406.jpg"
   },
+  "product-name-stainless-steel-coil": {
+   "name": "product-name-stainless-steel-coil",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/03/Untied.png",
+   "path": "/assets/img/products/3324.jpg"
+  },
   "430-310-316-321-201-stainless-steel-sheet-type-304": {
    "name": "430-310-316-321-201-stainless-steel-sheet-type-304",
    "image": "https://elsabtiya.com/wp-content/uploads/2020/03/stainless-steel-sheet-type-304.jpg",
    "path": "/assets/img/products/3215.jpg"
+  },
+  "304-stain-finish": {
+   "name": "304-stain-finish",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/03/stainless-steel-sheet-304-satain-finish-scrashed-Brushed.jpg",
+   "path": "/assets/img/products/3220.jpg"
   },
   "stainless-steel-round-bar-316": {
    "name": "stainless-steel-round-bar-316",
@@ -17127,10 +17142,25 @@
    "image": "https://elsabtiya.com/wp-content/uploads/2020/03/angle2.png",
    "path": "/assets/img/products/3308.jpg"
   },
+  "416-310-321-420-stainless-steel-rod-bar": {
+   "name": "416-310-321-420-stainless-steel-rod-bar",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/03/Untitled-1.png",
+   "path": "/assets/img/products/3260.jpg"
+  },
+  "stainless-perforated-sheet": {
+   "name": "stainless-perforated-sheet",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/03/AEG-10.jpeg",
+   "path": "/assets/img/products/3293.jpg"
+  },
   "stainless-steel-wire-rod-coil-from-0-4-mm-to-5-mm": {
    "name": "stainless-steel-wire-rod-coil-from-0-4-mm-to-5-mm",
    "image": "https://elsabtiya.com/wp-content/uploads/2020/03/SS-Wire-Rod-Coil.png",
    "path": "/assets/img/products/3273.jpg"
+  },
+  "stainless-steel-square-bar-410，430，201，304，304l，321，316，316l，309s，904l": {
+   "name": "stainless-steel-square-bar-410，430，201，304，304l，321，316，316l，309s，904l",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/03/ss-squer-bar-rod.png",
+   "path": "/assets/img/products/3263.jpg"
   },
   "mirror-finish-stainless-steel-sheet": {
    "name": "mirror-finish-stainless-steel-sheet",
@@ -17142,10 +17172,20 @@
    "image": "https://elsabtiya.com/wp-content/uploads/2021/08/70435320110.jpg",
    "path": "/assets/img/products/6916.jpg"
   },
+  "stainless-steel-schedule-pipe-welded-seamlessis-type-304-316-310-10s-40s-80s-160s": {
+   "name": "stainless-steel-schedule-pipe-welded-seamlessis-type-304-316-310-10s-40s-80s-160s",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/03/226554441.jpg",
+   "path": "/assets/img/products/3356.jpg"
+  },
   "polished-304-stainless-steel-round-tubing": {
    "name": "polished-304-stainless-steel-round-tubing",
    "image": "https://elsabtiya.com/wp-content/uploads/2020/03/tubing.jpg",
    "path": "/assets/img/products/3333.jpg"
+  },
+  "stainless-steel-hexagon-bar-316": {
+   "name": "stainless-steel-hexagon-bar-316",
+   "image": "https://elsabtiya.com/wp-content/uploads/2020/03/Untitled2.png",
+   "path": "/assets/img/products/3317.jpg"
   },
   "عمود-مدور-استانلس-304-قطر-6مم-stainless-steel-304-round-bar-size-5-mm": {
    "name": "عمود-مدور-استانلس-304-قطر-6مم-stainless-steel-304-round-bar-size-5-mm",
@@ -17297,176 +17337,214 @@
  },
  "subcategories": {
   "لوازم تثبيت ومهمات بحرية": {
-   "path": null,
-   "sample": "10924200"
+   "sample_code": "10924200",
+   "path": "/assets/img/products/4147.jpg"
   },
   "ألواح استانلس": {
-   "path": null,
-   "sample": "0130412.8O1.5-2.5"
+   "sample_code": "0130412.8O1.5-2.5",
+   "path": "/assets/img/products/7274.jpg"
   },
   "مواسير استانلس": {
-   "path": null,
-   "sample": "014-304-85-6"
+   "sample_code": "014-304-85-6",
+   "path": null
   },
   "لوازم لحام ووصلات": {
-   "path": null,
-   "sample": "x00361"
+   "sample_code": "x00361",
+   "path": "/assets/img/products/6695.jpg"
   },
   "عمدان استانلس": {
-   "path": null,
-   "sample": "x00284"
+   "sample_code": "x00284",
+   "path": "/assets/img/products/3316.jpg"
   },
   "محابس": {
-   "path": null,
-   "sample": "1431634"
+   "sample_code": "1431634",
+   "path": "/assets/img/products/22307.jpg"
   },
   "منتجات أخرى": {
-   "path": null,
-   "sample": "014225054c"
+   "sample_code": "014225054c",
+   "path": "/assets/img/products/7309.jpg"
   },
   "علب ومواسير مربعة": {
-   "path": null,
-   "sample": "x00460"
+   "sample_code": "x00460",
+   "path": "/assets/img/products/6916.jpg"
   },
   "فلانشات استانلس": {
-   "path": null,
-   "sample": "CFR01B76-2"
+   "sample_code": "CFR01B76-2",
+   "path": "/assets/img/products/6302.jpg"
   },
   "سلاسل": {
-   "path": null,
-   "sample": "1430424"
+   "sample_code": "1430424",
+   "path": "/assets/img/products/20230.jpg"
   },
   "ألواح حديد": {
-   "path": null,
-   "sample": "x01054"
+   "sample_code": "x01054",
+   "path": "/assets/img/products/4186.jpg"
   },
   "لوازم تثبيت": {
-   "path": null,
-   "sample": "x01230"
+   "sample_code": "x01230",
+   "path": null
   },
   "مواسير حديد": {
-   "path": null,
-   "sample": "x01153"
+   "sample_code": "x01153",
+   "path": "/assets/img/products/3850.jpg"
   },
   "عمدان حديد": {
-   "path": null,
-   "sample": "x01010"
+   "sample_code": "x01010",
+   "path": null
   },
   "لوازم قلاووظ": {
-   "path": null,
-   "sample": "024P1/2"
+   "sample_code": "024P1/2",
+   "path": "/assets/img/products/20618.jpg"
   },
   "كمر": {
-   "path": null,
-   "sample": "02IPE16012-3"
+   "sample_code": "02IPE16012-3",
+   "path": "/assets/img/products/20576.jpg"
   },
   "خوص حديد": {
-   "path": null,
-   "sample": "02910010-A36-3"
+   "sample_code": "02910010-A36-3",
+   "path": "/assets/img/products/3842.jpg"
   },
   "عمدان ألومنيوم": {
-   "path": null,
-   "sample": "x00064"
+   "sample_code": "x00064",
+   "path": "/assets/img/products/3656.jpg"
   },
   "ألواح ولفف ألومنيوم": {
-   "path": null,
-   "sample": "21411050"
+   "sample_code": "21411050",
+   "path": null
   },
   "أدوات صنفرة وتلميع": {
-   "path": null,
-   "sample": "01-F-20G"
+   "sample_code": "01-F-20G",
+   "path": null
   },
   "عمدان صلب": {
-   "path": null,
-   "sample": "x01571"
+   "sample_code": "x01571",
+   "path": null
   },
   "سلك لحام": {
-   "path": null,
-   "sample": "x01494"
+   "sample_code": "x01494",
+   "path": "/assets/img/products/13932.jpg"
   },
   "خوص نحاس أصفر": {
-   "path": null,
-   "sample": "x01692"
+   "sample_code": "x01692",
+   "path": "/assets/img/products/15791.jpg"
   },
   "ألواح نحاس أحمر": {
-   "path": null,
-   "sample": "x01670"
+   "sample_code": "x01670",
+   "path": "/assets/img/products/22167.jpg"
   },
   "سلك": {
-   "path": null,
-   "sample": "1441013"
+   "sample_code": "1441013",
+   "path": "/assets/img/products/20587.jpg"
   },
   "أدوات قطع ولحام": {
-   "path": null,
-   "sample": "02f452Bc-1"
+   "sample_code": "02f452Bc-1",
+   "path": null
   },
   "فلانشات": {
-   "path": null,
-   "sample": "014 F1.51"
+   "sample_code": "014 F1.51",
+   "path": null
   },
   "مواسير ألومنيوم": {
-   "path": null,
-   "sample": "Al0236063252"
+   "sample_code": "Al0236063252",
+   "path": "/assets/img/products/14658.jpg"
   },
   "سلك ووايرات": {
-   "path": null,
-   "sample": "014PVC STR1.5 w"
+   "sample_code": "014PVC STR1.5 w",
+   "path": "/assets/img/products/23730.jpg"
   },
   "ألواح هاردوكس وصلب": {
-   "path": null,
-   "sample": "HX 500823"
+   "sample_code": "HX 500823",
+   "path": "/assets/img/products/21424.jpg"
   },
   "عمدان نحاس أصفر": {
-   "path": null,
-   "sample": "50120"
+   "sample_code": "50120",
+   "path": "/assets/img/products/3670.jpg"
   },
   "زوايا ألومنيوم": {
-   "path": null,
-   "sample": "Al0231050443"
+   "sample_code": "Al0231050443",
+   "path": "/assets/img/products/3608.jpg"
   },
   "لوازم هندريلات": {
-   "path": null,
-   "sample": "0104-304-63MM-TEE-1"
+   "sample_code": "0104-304-63MM-TEE-1",
+   "path": "/assets/img/products/7261.jpg"
   },
   "صلب سوستة": {
-   "path": null,
-   "sample": "12SP-S25-"
+   "sample_code": "12SP-S25-",
+   "path": null
   },
   "زوايا استانلس": {
-   "path": null,
-   "sample": "19304443"
+   "sample_code": "19304443",
+   "path": "/assets/img/products/3308.jpg"
   },
   "خوص استانلس": {
-   "path": null,
-   "sample": "19605304"
+   "sample_code": "19605304",
+   "path": "/assets/img/products/6648.jpg"
   },
   "شبك": {
-   "path": null,
-   "sample": "01 w-304-4me"
+   "sample_code": "01 w-304-4me",
+   "path": null
   },
   "عمدان": {
-   "path": null,
-   "sample": "x01637"
+   "sample_code": "x01637",
+   "path": "/assets/img/products/3656.jpg"
   },
   "خوص ألومنيوم": {
-   "path": "/assets/img/products/3664.jpg",
-   "sample": "-03026061size"
+   "sample_code": "-03026061size",
+   "path": "/assets/img/products/3664.jpg"
   },
   "شبك وملاعب": {
-   "path": null,
-   "sample": "20112333"
+   "sample_code": "20112333",
+   "path": null
   },
   "زوايا حديد": {
-   "path": null,
-   "sample": "29444"
+   "sample_code": "29444",
+   "path": "/assets/img/products/3856.jpg"
   },
   "خوص نحاس أحمر": {
-   "path": null,
-   "sample": "4910100"
+   "sample_code": "4910100",
+   "path": "/assets/img/products/4226.jpg"
   },
   "خدمات التصنيع": {
-   "path": null,
-   "sample": "x01481"
+   "sample_code": "x01481",
+   "path": null
   }
- }
+ },
+ "needs_photo": [
+  {
+   "category": "627 الواح هاردوكس",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  },
+  {
+   "category": "1057 خدمات",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  },
+  {
+   "category": "1073 قطعية بسكويت",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  },
+  {
+   "category": "1072 قطعية حجر",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  },
+  {
+   "category": "574 كاربون استيل",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  },
+  {
+   "category": "1062 محبس ويفر",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  },
+  {
+   "category": "1056 مسمار مسدس حديد",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  },
+  {
+   "category": "331 منتجات متنوعة",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  },
+  {
+   "category": "1066",
+   "reason": "category image and product images 404 on elsabtiya.com"
+  }
+ ]
 }
