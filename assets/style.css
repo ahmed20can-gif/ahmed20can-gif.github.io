@@ -456,3 +456,17 @@ p{margin:0 0 1em}
   .hero .slide p{display:block;font-size:12px;line-height:1.45;margin:5px 0 0;max-height:3em;overflow:hidden}
   .hero .slide .btns{margin-top:7px}
 }
+/* new-order CTA: copper, primary in the hero */
+.btn-new{background:linear-gradient(135deg,#c07a35,#8a4f1c);color:#fff;box-shadow:0 10px 24px rgba(138,79,28,.34);
+  border:1px solid rgba(255,255,255,.22)}
+.btn-new:hover{background:linear-gradient(135deg,#cf8a42,#9a5a20)}
+@media(max-width:760px){
+  .hero .slide .btns .btn-new{flex:1 1 100%;justify-content:center;order:-1}
+  .hero .slide .btns{gap:8px}
+  .hero .slide .btns .btn{padding:11px 16px;font-size:14px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .hero .slide .btns .btn-new{flex:0 0 auto;order:0}
+  .hero .slide .btns .btn{padding:8px 12px;font-size:12.5px;border-radius:9px}
+  .hero .slide .btns{margin-top:5px;gap:6px}
+}
