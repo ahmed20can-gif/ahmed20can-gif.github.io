@@ -450,3 +450,9 @@ p{margin:0 0 1em}
   .hero .slide h1{font-size:clamp(20px,2.6vw,25px)}
   .hero .slide .kick{margin-bottom:4px}
 }
+@media (orientation:landscape) and (max-height:520px){
+  .hero .slide .in{width:100%;max-width:none}
+  .hero .slide h1{max-width:none;width:auto;font-size:clamp(19px,2.4vw,23px);line-height:1.25;white-space:normal}
+  .hero .slide p{display:block;font-size:12px;line-height:1.45;margin:5px 0 0;max-height:3em;overflow:hidden}
+  .hero .slide .btns{margin-top:7px}
+}
