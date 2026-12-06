@@ -519,7 +519,7 @@
 
 /* product photos: /data/img.json maps product id -> image path (added by the admin panel) */
 (function () {
-  var map = null, queued = false;
+  var map = null, fam = null, queued = false;
   function idOf(el) {
     var v = el.getAttribute('data-pid');
     if (v) return v;
@@ -530,11 +530,11 @@
   }
   function apply() {
     queued = false;
-    if (!map) return;
+    if (!map && !fam) return;
     try {
       var els = document.querySelectorAll('article.item, #pd-art');
       for (var i = 0; i < els.length; i++) {
-        var el = els[i], id = idOf(el), src = id && map[id];
+        var el = els[i], id = idOf(el), src = id && ((map && map[id]) || (fam && fam[id]));
         if (!src) continue;
         var have = el.querySelector('img.art');
         if (have && have.getAttribute('data-src') === src) continue;
@@ -554,6 +554,10 @@
       map = m || {};
       apply();
       try { new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    }).catch(function () {});
+    fetch('/data/img-family.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) {
+      fam = m || {};
+      apply();
     }).catch(function () {});
   } catch (e) {}
 })();
