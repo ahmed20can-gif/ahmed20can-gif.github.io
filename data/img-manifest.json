@@ -17257,6 +17257,216 @@
    "slug": "وردة-بلدي",
    "path": "/assets/img/cat/cat1068.jpg",
    "image": "https://elsabtiya.com/wp-content/uploads/2021/10/image_5b438fbdcd01f_flat-washer-700x700-1.jpg"
+  },
+  "tube": {
+   "name": "tube",
+   "path": "/assets/img/cat/tube.jpg"
+  },
+  "coil": {
+   "name": "coil",
+   "path": "/assets/img/cat/coil.jpg"
+  },
+  "bolt": {
+   "name": "bolt",
+   "path": "/assets/img/cat/bolt.jpg"
+  },
+  "elbow": {
+   "name": "elbow",
+   "path": "/assets/img/cat/elbow.jpg"
+  },
+  "reducer": {
+   "name": "reducer",
+   "path": "/assets/img/cat/reducer.jpg"
+  },
+  "perf": {
+   "name": "perf",
+   "path": "/assets/img/cat/perf.jpg"
+  },
+  "handrail": {
+   "name": "handrail",
+   "path": "/assets/img/cat/handrail.jpg"
+  },
+  "bar304": {
+   "name": "bar304",
+   "path": "/assets/img/cat/bar304.jpg"
+  },
+  "bar316": {
+   "name": "bar316",
+   "path": "/assets/img/cat/bar316.jpg"
+  }
+ },
+ "subcategories": {
+  "لوازم تثبيت ومهمات بحرية": {
+   "path": null,
+   "sample": "10924200"
+  },
+  "ألواح استانلس": {
+   "path": null,
+   "sample": "0130412.8O1.5-2.5"
+  },
+  "مواسير استانلس": {
+   "path": null,
+   "sample": "014-304-85-6"
+  },
+  "لوازم لحام ووصلات": {
+   "path": null,
+   "sample": "x00361"
+  },
+  "عمدان استانلس": {
+   "path": null,
+   "sample": "x00284"
+  },
+  "محابس": {
+   "path": null,
+   "sample": "1431634"
+  },
+  "منتجات أخرى": {
+   "path": null,
+   "sample": "014225054c"
+  },
+  "علب ومواسير مربعة": {
+   "path": null,
+   "sample": "x00460"
+  },
+  "فلانشات استانلس": {
+   "path": null,
+   "sample": "CFR01B76-2"
+  },
+  "سلاسل": {
+   "path": null,
+   "sample": "1430424"
+  },
+  "ألواح حديد": {
+   "path": null,
+   "sample": "x01054"
+  },
+  "لوازم تثبيت": {
+   "path": null,
+   "sample": "x01230"
+  },
+  "مواسير حديد": {
+   "path": null,
+   "sample": "x01153"
+  },
+  "عمدان حديد": {
+   "path": null,
+   "sample": "x01010"
+  },
+  "لوازم قلاووظ": {
+   "path": null,
+   "sample": "024P1/2"
+  },
+  "كمر": {
+   "path": null,
+   "sample": "02IPE16012-3"
+  },
+  "خوص حديد": {
+   "path": null,
+   "sample": "02910010-A36-3"
+  },
+  "عمدان ألومنيوم": {
+   "path": null,
+   "sample": "x00064"
+  },
+  "ألواح ولفف ألومنيوم": {
+   "path": null,
+   "sample": "21411050"
+  },
+  "أدوات صنفرة وتلميع": {
+   "path": null,
+   "sample": "01-F-20G"
+  },
+  "عمدان صلب": {
+   "path": null,
+   "sample": "x01571"
+  },
+  "سلك لحام": {
+   "path": null,
+   "sample": "x01494"
+  },
+  "خوص نحاس أصفر": {
+   "path": null,
+   "sample": "x01692"
+  },
+  "ألواح نحاس أحمر": {
+   "path": null,
+   "sample": "x01670"
+  },
+  "سلك": {
+   "path": null,
+   "sample": "1441013"
+  },
+  "أدوات قطع ولحام": {
+   "path": null,
+   "sample": "02f452Bc-1"
+  },
+  "فلانشات": {
+   "path": null,
+   "sample": "014 F1.51"
+  },
+  "مواسير ألومنيوم": {
+   "path": null,
+   "sample": "Al0236063252"
+  },
+  "سلك ووايرات": {
+   "path": null,
+   "sample": "014PVC STR1.5 w"
+  },
+  "ألواح هاردوكس وصلب": {
+   "path": null,
+   "sample": "HX 500823"
+  },
+  "عمدان نحاس أصفر": {
+   "path": null,
+   "sample": "50120"
+  },
+  "زوايا ألومنيوم": {
+   "path": null,
+   "sample": "Al0231050443"
+  },
+  "لوازم هندريلات": {
+   "path": null,
+   "sample": "0104-304-63MM-TEE-1"
+  },
+  "صلب سوستة": {
+   "path": null,
+   "sample": "12SP-S25-"
+  },
+  "زوايا استانلس": {
+   "path": null,
+   "sample": "19304443"
+  },
+  "خوص استانلس": {
+   "path": null,
+   "sample": "19605304"
+  },
+  "شبك": {
+   "path": null,
+   "sample": "01 w-304-4me"
+  },
+  "عمدان": {
+   "path": null,
+   "sample": "x01637"
+  },
+  "خوص ألومنيوم": {
+   "path": "/assets/img/products/3664.jpg",
+   "sample": "-03026061size"
+  },
+  "شبك وملاعب": {
+   "path": null,
+   "sample": "20112333"
+  },
+  "زوايا حديد": {
+   "path": null,
+   "sample": "29444"
+  },
+  "خوص نحاس أحمر": {
+   "path": null,
+   "sample": "4910100"
+  },
+  "خدمات التصنيع": {
+   "path": null,
+   "sample": "x01481"
   }
  }
 }
