@@ -439,3 +439,9 @@ p{margin:0 0 1em}
   .hero .btns{margin-top:6px;gap:8px}
   .hero .dots{margin-top:6px}
 }
+@media(max-width:760px){.ftr{padding-bottom:112px}}
+@media (orientation:landscape) and (max-height:520px){
+  .wa-fab{inset-inline-start:auto;inset-inline-end:12px;bottom:10px;padding:9px 13px;font-size:13px}
+  .wa-fab span{display:none}
+  .wa-fab{padding:11px;border-radius:50%}
+}
