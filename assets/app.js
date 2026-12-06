@@ -485,7 +485,12 @@
         '<span style="font-size:19px">✆</span> اطلب سعر على واتساب</a>' +
         '<p class="note">السعر بيتحدد على حسب سوق اليوم والكمية والمقاس. ابعت الكود على واتساب وهنرد عليك بالسعر والمتاح.</p>';
       box.innerHTML = html;
-      $('#pd-art').innerHTML = (window.ART && window.ART[it.a]) || '';
+      var pa = $('#pd-art');
+      if (pa) {
+        pa.setAttribute('data-pid', it.id || it.code || '');
+        pa.innerHTML = (window.ART && window.ART[it.a]) || '';
+        if (window.__applyImages) window.__applyImages();
+      }
       botCtxSet(nm, it.code);
       if (it.rel && it.rel.length) {
         $('#rel-wrap').hidden = false;
@@ -510,4 +515,45 @@
     a.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 20z"/></svg><span>اطلب سعر واتساب</span>';
     document.body.appendChild(a);
   }catch(e){}
+})();
+
+/* product photos: /data/img.json maps product id -> image path (added by the admin panel) */
+(function () {
+  var map = null, queued = false;
+  function idOf(el) {
+    var v = el.getAttribute('data-pid');
+    if (v) return v;
+    var a = el.querySelector('a[href*="c="]');
+    if (!a) return '';
+    var m = /[?&]c=([^&#]+)/.exec(a.getAttribute('href') || '');
+    return m ? decodeURIComponent(m[1]) : '';
+  }
+  function apply() {
+    queued = false;
+    if (!map) return;
+    try {
+      var els = document.querySelectorAll('article.item, #pd-art');
+      for (var i = 0; i < els.length; i++) {
+        var el = els[i], id = idOf(el), src = id && map[id];
+        if (!src) continue;
+        var have = el.querySelector('img.art');
+        if (have && have.getAttribute('data-src') === src) continue;
+        var svg = el.querySelector('svg.art');
+        var html = '<img class="art photo" data-src="' + src + '" src="' + src + '" alt="" loading="lazy"' +
+          ' style="width:100%;height:auto;border-radius:12px;object-fit:cover;display:block">';
+        if (svg) { svg.outerHTML = html; continue; }
+        if (have) { have.outerHTML = html; continue; }
+        if (el.id === 'pd-art') el.innerHTML = html;
+      }
+    } catch (e) {}
+  }
+  function schedule() { if (!queued) { queued = true; setTimeout(apply, 20); } }
+  window.__applyImages = schedule;
+  try {
+    fetch('/data/img.json', { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (m) {
+      map = m || {};
+      apply();
+      try { new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+    }).catch(function () {});
+  } catch (e) {}
 })();
