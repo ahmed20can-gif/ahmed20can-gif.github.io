@@ -62,7 +62,8 @@
   .qcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
   .qcard .grow b{display:block;font-size:15px}
   .qcard .grow .sub{font-size:12px;color:var(--muted)}
-  .toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+  .toast{position:fixed;top:0;left:0;right:0;background:#111827;color:#fff;padding:12px 16px;font-size:14px;
+    text-align:center;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
   .toast.on{opacity:1}
 
   /* ---------- printable quotation ---------- */
@@ -154,11 +155,17 @@
       </div>
       <div class="row" style="gap:10px;margin-top:8px">
         <div class="grow"><label>رقم العرض</label><input id="qno" placeholder="يكتبه أحمد — لو سايبه فاضي البرنامج يحط رقم مؤقت"></div>
-        <div class="grow"><label>تاريخ العرض</label><input id="qdate" type="date"></div>
+        <div class="grow"><label>تاريخ العرض (يوم/شهر/سنة)</label>
+          <input id="qdate" type="text" inputmode="numeric" placeholder="09/12/2026">
+          <div class="note" id="qdate-said"></div>
+        </div>
       </div>
       <div class="row" style="gap:10px;margin-top:8px">
         <div class="grow"><label>رقم الطلب</label><input id="ono" placeholder="افتراضيًا = رقم العرض"></div>
-        <div class="grow"><label>تاريخ الطلب</label><input id="odate" type="date"></div>
+        <div class="grow"><label>تاريخ الطلب (يوم/شهر/سنة)</label>
+          <input id="odate" type="text" inputmode="numeric" placeholder="09/12/2026">
+          <div class="note" id="odate-said"></div>
+        </div>
       </div>
     </div>
 
@@ -300,10 +307,9 @@
   }
   function today() {
     var d = new Date();
-    var m = String(d.getMonth() + 1).padStart(2, '0');
-    var day = String(d.getDate()).padStart(2, '0');
-    return d.getFullYear() + '-' + m + '-' + day;
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
   }
+  function todayField() { return isoToField(today()); }
 
   // ---------- data ----------
   function getCatalogue() {
@@ -320,7 +326,7 @@
   }
 
   function loadCatalogue() {
-    Promise.resolve().then(getCatalogue).then(function (data) {
+    return Promise.resolve().then(getCatalogue).then(function (data) {
       if (!data || !data.items) { $('cnt').textContent = 'الكتالوج المحفوظ مش موجود على الجهاز.'; return; }
       items = data.items;
       var cats = {};
@@ -650,6 +656,48 @@
     $('s-total').textContent = 'EGP ' + money(Math.round((sub + vat) * 100) / 100);
   }
 
+  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  // الحقل بيتكتب فيه يوم/شهر/سنة (09/12/2026) عشان مفيش لبس بين الأمريكي والمصري
+  function maskDate(v) {
+    var d = String(v || '').replace(/[^0-9]/g, '').slice(0, 8);
+    if (d.length <= 2) return d;
+    if (d.length <= 4) return d.slice(0, 2) + '/' + d.slice(2);
+    return d.slice(0, 2) + '/' + d.slice(2, 4) + '/' + d.slice(4);
+  }
+  function fieldToIso(v) {
+    var m = String(v || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (!m) return '';
+    var d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+    if (d < 1 || d > 31 || mo < 1 || mo > 12) return '';
+    return y + '-' + pad2(mo) + '-' + pad2(d);
+  }
+  function isoToField(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    return m ? (m[3] + '/' + m[2] + '/' + m[1]) : String(iso || '');
+  }
+  function saidDate(iso) {
+    var m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if (!m) return '';
+    return Number(m[3]) + ' ' + AR_MONTHS[Number(m[2]) - 1] + ' ' + m[1];
+  }
+  function wireDate(inputId, saidId) {
+    var el = $(inputId), said = $(saidId);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      var atEnd = el.selectionStart === el.value.length;
+      el.value = maskDate(el.value);
+      if (atEnd) { try { el.setSelectionRange(el.value.length, el.value.length); } catch (e) {} }
+      if (said) said.textContent = saidDate(fieldToIso(el.value));
+    });
+    el.addEventListener('blur', function () {
+      if (said) said.textContent = saidDate(fieldToIso(el.value));
+    });
+  }
+
   function fmtDate(iso) {
     // the printed sheet uses the same shape as his own quotes: DD-MM-YYYY
     if (!iso) return '';
@@ -679,8 +727,10 @@
   function ensureNumbers() {
     if (!$('qno').value.trim()) { $('qno').value = nextQno(); }
     if (!$('ono').value.trim()) { $('ono').value = $('qno').value; }
-    if (!$('qdate').value) { $('qdate').value = today(); }
+    if (!$('qdate').value) { $('qdate').value = todayField(); }
     if (!$('odate').value) { $('odate').value = $('qdate').value; }
+    $('qdate-said').textContent = saidDate(fieldToIso($('qdate').value));
+    $('odate-said').textContent = saidDate(fieldToIso($('odate').value));
   }
 
   function currentQuote() {
@@ -690,9 +740,9 @@
       cust: $('cust').value.trim(),
       phone: $('phone').value.trim(),
       qno: $('qno').value.trim(),
-      qdate: $('qdate').value || today(),
+      qdate: fieldToIso($('qdate').value) || today(),
       ono: $('ono').value.trim(),
-      odate: $('odate').value || '',
+      odate: fieldToIso($('odate').value) || '',
       lines: cart.map(function (l) { return { sl: l.sl, n: l.n, cn: l.cn, s: l.s, p: l.p, qty: l.qty, m: l.m }; }),
       status: 'pending'   // في انتظار المزامنة
     };
@@ -819,8 +869,8 @@
       var q = list.filter(function (x) { return x.id === b.getAttribute('data-open'); })[0];
       if (!q) return;
       $('cust').value = q.cust || ''; $('phone').value = q.phone || '';
-      $('qno').value = q.qno || ''; $('qdate').value = q.qdate || '';
-      $('ono').value = q.ono || ''; $('odate').value = q.odate || '';
+      $('qno').value = q.qno || ''; $('qdate').value = isoToField(q.qdate);
+      $('ono').value = q.ono || ''; $('odate').value = isoToField(q.odate);
       currentId = q.id;
       cart = q.lines.map(function (l) { return { sl: l.sl, n: l.n, cn: l.cn, s: l.s, p: l.p, qty: l.qty, m: l.m }; });
       cart.forEach(function (l) { warmImage(l.m); });
@@ -955,6 +1005,65 @@
 
   $('syncall').addEventListener('click', function () { syncPending(false); });
 
+  // ---------- background image warm-up (first 60 pictures of each main category) ----------
+  var WARM_KEY = 'esb_warm_cats_v1';
+  var WARM_BUDGET = 25 * 1024 * 1024;   // stop this pass at ~25 MB of pictures
+
+  function warmCategoryImages() {
+    if (!navigator.onLine) return;
+    var done = {};
+    try { done = JSON.parse(localStorage.getItem(WARM_KEY) || '{}'); } catch (e) {}
+    var queue = [];
+    tops.forEach(function (c) {
+      if (done[c.name]) return;
+      var taken = 0;
+      for (var i = 0; i < items.length && taken < 60; i++) {
+        var it = items[i];
+        if ((it.pc === c.name || it.cn === c.name) && it.m) {
+          queue.push({ src: it.m, cat: c.name });
+          taken++;
+        }
+      }
+    });
+    if (!queue.length) return;
+
+    var started = false;
+    function start() {
+      if (started) return;
+      started = true;
+      var used = 0, idx = 0, finishedCats = {};
+      (function step() {
+        if (idx >= queue.length || used > WARM_BUDGET) {
+          // remember which categories are fully done so we never repeat them
+          queue.forEach(function (x) { finishedCats[x.cat] = true; });
+          try { localStorage.setItem(WARM_KEY, JSON.stringify(Object.assign(done, finishedCats))); } catch (e) {}
+          return;
+        }
+        var job = queue[idx++];
+        fetch(job.src, { cache: 'reload' }).then(function (r) {
+          var len = Number(r.headers.get('content-length') || 0) || 16000;
+          used += len;
+          setTimeout(step, 100);
+        }).catch(function () { setTimeout(step, 500); });
+      })();
+    }
+
+    // only when the device has room, and only when the user is not busy
+    if (navigator.storage && navigator.storage.estimate) {
+      navigator.storage.estimate().then(function (est) {
+        var free = (est.quota || 0) - (est.usage || 0);
+        if (free > 60 * 1024 * 1024) scheduleIdle(start);
+      }).catch(function () { scheduleIdle(start); });
+    } else {
+      scheduleIdle(start);
+    }
+  }
+
+  function scheduleIdle(fn) {
+    if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 8000 });
+    else setTimeout(fn, 4000);
+  }
+
   // ---------- status ----------
   function status() {
     var el = $('st');
@@ -965,11 +1074,14 @@
   window.addEventListener('offline', status);
 
   // ---------- boot ----------
-  $('qdate').value = today();
+  $('qdate').value = todayField();
+  $('qdate-said').textContent = saidDate(today());
+  wireDate('qdate', 'qdate-said');
+  wireDate('odate', 'odate-said');
   restoreCart();
   renderCart();
   status();
-  loadCatalogue();
+  loadCatalogue().then(function () { warmCategoryImages(); });
 })();
 </script>
 </body>
