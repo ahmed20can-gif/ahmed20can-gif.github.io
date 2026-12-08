@@ -57,6 +57,31 @@
     ]).then(function (d) { return d || null; });
   }
 
+  var CARTKEY = 'esb_cart_v1';
+  var RECENTKEY = 'esb_recent_v1';
+
+  function addToQuote(it) {
+    var cart = [];
+    try { cart = JSON.parse(localStorage.getItem(CARTKEY) || '[]') || []; } catch (e) {}
+    var line = cart.filter(function (l) { return l.sl === it.sl; })[0];
+    if (line) line.qty += 1;
+    else cart.push({ sl: it.sl, n: it.n, cn: it.cn, s: it.s, p: Number(it.p), m: it.m, qty: 1 });
+    try { localStorage.setItem(CARTKEY, JSON.stringify(cart)); } catch (e) {}
+    try {
+      var rec = JSON.parse(localStorage.getItem(RECENTKEY) || '[]').filter(function (x) { return x !== it.sl; });
+      rec.unshift(it.sl);
+      localStorage.setItem(RECENTKEY, JSON.stringify(rec.slice(0, 20)));
+    } catch (e) {}
+    location.href = '/offline-quote.html';
+  }
+
+  var shown = null;
+  document.getElementById('card').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-addquote]');
+    if (!b || !shown) return;
+    addToQuote(shown);
+  });
+
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
@@ -127,9 +152,11 @@
       html += '<div class="ask">السعر على واتساب</div>' +
         '<div class="note">الصنف ده لسه من غير سعر في الكتالوج — مش بنخمّن سعر.</div>';
     }
+    if (hasPrice) html += '<button class="btn add" data-addquote="1">ضيفه لعرض سعر</button>';
     html += '<a class="btn wa" href="https://wa.me/' + num + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">اطلب سعر على واتساب</a>';
     html += '<a class="btn ghost" href="/shop/">تصفح باقي الأصناف</a>';
     html += '<div class="note">دي نسخة محفوظة على جهازك وقت الأوفلاين. أول ما النت يرجع هتتحول لصفحة المنتج الأصلية على الموقع.</div>';
+    shown = it;
     document.getElementById('card').innerHTML = html;
     document.title = (it.n || 'منتج') + ' — السبتية استيل لتجارة المعادن';
   }

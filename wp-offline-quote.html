@@ -150,7 +150,7 @@
   <section id="view-quote" style="display:none">
     <div class="card">
       <div class="row" style="gap:10px">
-        <div class="grow"><label>عرض سعر لـ (اسم العميل)</label><input id="cust" placeholder="اسم العميل"></div>
+        <div class="grow"><label>عرض سعر لـ (اسم العميل)</label><input id="cust" placeholder="اسم العميل" list="customers"><datalist id="customers"></datalist></div>
         <div style="width:150px"><label>تليفون</label><input id="phone" inputmode="tel" placeholder="01…"></div>
       </div>
       <div class="row" style="gap:10px;margin-top:8px">
@@ -426,6 +426,7 @@
   var catList = [];
   var tops = [];
   var RECENT = 'esb_recent_v1';
+  var CUSTKEY = 'esb_customers_v1';
 
   function pushRecent(it) {
     try {
@@ -708,6 +709,37 @@
     var s = String(sku || '').replace(/[^A-Za-z0-9]/g, '');
     return (s.slice(0, 2) || 'ES').toUpperCase();
   }
+  function rememberCustomer(cust, phone) {
+    if (!cust) return;
+    try {
+      var list = JSON.parse(localStorage.getItem(CUSTKEY) || '[]')
+        .filter(function (c) { return c.cust !== cust; });
+      list.unshift({ cust: cust, phone: phone || '' });
+      localStorage.setItem(CUSTKEY, JSON.stringify(list.slice(0, 12)));
+      fillCustomers();
+    } catch (e) {}
+  }
+  function fillCustomers() {
+    var dl = $('customers');
+    if (!dl) return;
+    try {
+      dl.innerHTML = JSON.parse(localStorage.getItem(CUSTKEY) || '[]')
+        .map(function (c) { return '<option value="' + esc(c.cust) + '">' + esc(c.phone || '') + '</option>'; })
+        .join('');
+    } catch (e) {}
+  }
+  function wireCustomer() {
+    var el = $('cust');
+    if (!el) return;
+    el.addEventListener('change', function () {
+      try {
+        var hit = JSON.parse(localStorage.getItem(CUSTKEY) || '[]')
+          .filter(function (c) { return c.cust === el.value; })[0];
+        if (hit && hit.phone && !$('phone').value) $('phone').value = hit.phone;
+      } catch (e) {}
+    });
+  }
+
   function nextQno() {
     // Temporary number the app fills in when Ahmed leaves the field empty.
     // He still writes the real number himself; the app never overwrites a typed one.
@@ -825,7 +857,11 @@
       currentId = q.id;
       list.unshift(q);
     }
-    if (writeStore(list)) { toast('اتحفظ على الجهاز — في انتظار المزامنة'); renderSaved(); }
+    if (writeStore(list)) {
+      rememberCustomer(q.cust, q.phone);
+      toast('اتحفظ على الجهاز — في انتظار المزامنة');
+      renderSaved();
+    }
   });
 
   $('clear').addEventListener('click', function () {
@@ -1079,6 +1115,8 @@
   wireDate('qdate', 'qdate-said');
   wireDate('odate', 'odate-said');
   restoreCart();
+  fillCustomers();
+  wireCustomer();
   renderCart();
   status();
   loadCatalogue().then(function () { warmCategoryImages(); });
