@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منتج — السبتية استيل لتجارة المعادن</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#111827">
+<link rel="icon" href="/wp-content/uploads/2026/12/icon-192.png" sizes="192x192">
+<style>
+  :root{--navy:#111827;--accent:#f4701f;--muted:#5a6b7a}
+  *{box-sizing:border-box}
+  body{margin:0;font:400 15px/1.8 Tahoma,Arial,sans-serif;color:#12202c;background:#f2f6f9}
+  .bar{background:#8a3418;color:#fff;font:600 12px/28px Tahoma,Arial,sans-serif;text-align:center;direction:rtl}
+  .wrap{max-width:760px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 10px 30px rgba(10,31,49,.10)}
+  .art{width:100%;max-height:320px;object-fit:contain;border-radius:12px;background:#f7fafc;display:block;margin-bottom:14px}
+  h1{font-size:19px;margin:0 0 6px;color:var(--navy)}
+  .en{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .code{font-family:monospace;background:#eef3f7;border-radius:6px;padding:2px 7px;font-size:13px}
+  .price{font-size:22px;font-weight:700;color:var(--navy);margin:14px 0 4px}
+  .price small{font-size:12px;font-weight:400;color:var(--muted);display:block}
+  .ask{font-size:15px;font-weight:700;color:var(--accent);margin:14px 0 4px}
+  .btn{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:13px;font-weight:700;margin-top:14px}
+  .wa{background:#1f8f4e;color:#fff}
+  .ghost{background:#eef3f7;color:var(--navy)}
+  .note{font-size:12px;color:var(--muted);margin-top:12px}
+</style>
+</head>
+<body>
+<div class="bar">أوفلاين — نسخة محفوظة على الجهاز</div>
+<div class="wrap">
+  <div class="card" id="card">
+    <h1 id="nm">جاري التحميل…</h1>
+  </div>
+</div>
+<script>
+(function () {
+  'use strict';
+  var CATALOGUE = '/offline-catalog.json';
+  var WA = '201000560528';
+
+  function getCatalogue() {
+    // Read the saved catalogue straight out of the Cache API: no network, no
+    // dependency on the service worker answering. Falls back to a normal fetch
+    // and never hangs the page.
+    var timeout = new Promise(function (res) { setTimeout(function () { res(null); }, 6000); });
+    var viaCache = caches.match(CATALOGUE).then(function (r) {
+      return r ? r.json() : null;
+    }).catch(function () { return null; });
+    var viaNet = fetch(CATALOGUE, { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+    return Promise.race([
+      viaCache.then(function (d) { return d || viaNet; }),
+      timeout
+    ]).then(function (d) { return d || null; });
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function money(v) {
+    return Number(v).toLocaleString('en-EG', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  }
+  function goOnline() {
+    // Only hand the visitor back to the real WordPress page when it actually answers.
+    // If the site is down (or we are offline) the shell must stay put, not reload in a loop.
+    if (!navigator.onLine) return;
+    var GUARD = 'esb-shell-probe';
+    var last = 0;
+    try { last = Number(sessionStorage.getItem(GUARD) || 0); } catch (e) {}
+    if (Date.now() - last < 60000) return;
+    var target = location.pathname + location.search;
+    fetch(target, { method: 'HEAD', cache: 'no-store' })
+      .then(function (r) {
+        if (r && r.ok) { location.replace(target); return; }
+        try { sessionStorage.setItem(GUARD, String(Date.now())); } catch (e) {}
+      })
+      .catch(function () { try { sessionStorage.setItem(GUARD, String(Date.now())); } catch (e) {} });
+  }
+  window.addEventListener('error', function (ev) {
+    var c = document.getElementById('card');
+    if (c && document.getElementById('nm')) notFound('خطأ في السكربت: ' + (ev && ev.message));
+  });
+  window.addEventListener('online', goOnline);
+  goOnline();
+
+  var path = location.pathname.replace(/\/+$/, '');
+  var slug = path.split('/').pop();
+
+  Promise.resolve().then(function () { return getCatalogue(); })
+    .then(function (data) {
+      if (!data || !data.items) return notFound('مش قادرين نقرا الكتالوج المحفوظ.');
+      var item = null, i;
+      for (i = 0; i < data.items.length; i++) {
+        var it = data.items[i];
+        if (it.sl === slug || String(it.i) === slug) { item = it; break; }
+      }
+      if (!item) return notFound('الصنف ده مش محفوظ على الجهاز.');
+      render(item, data);
+    })
+    .catch(function () { notFound('مفيش بيانات محفوظة على الجهاز.'); });
+
+  function notFound(msg) {
+    document.getElementById('card').innerHTML =
+      '<h1>الصفحة مش محفوظة</h1><p class="note">' + esc(msg) +
+      ' افتح الصفحة تاني لما النت يرجع.</p>' +
+      '<a class="btn ghost" href="/">ارجع للرئيسية</a>';
+  }
+
+  function render(it, data) {
+    var hasPrice = Number(it.p) > 1;   // 0 and the 1-EGP placeholder are not real prices
+    var txt = 'عايز أعرف سعر: ' + (it.n || '') + (it.s ? ' — كود ' + it.s : '');
+    var num = (it.wa ? String(it.wa) : WA);   // the department line for this product
+    var html = '';
+    if (it.m) html += '<img class="art" src="' + esc(it.m) + '" alt="" onerror="this.style.display=\'none\'">';
+    html += '<h1>' + esc(it.n || '') + '</h1>';
+    if (it.cn) html += '<div class="en">' + esc(it.cn) + '</div>';
+    if (it.s) html += '<div>الكود: <span class="code">' + esc(it.s) + '</span></div>';
+    if (hasPrice) {
+      html += '<div class="price">' + money(it.p) + ' جنيه' +
+        '<small>بدون ضريبة — الضريبة ١٤٪ بتتحسب في عرض السعر</small></div>';
+    } else {
+      html += '<div class="ask">السعر على واتساب</div>' +
+        '<div class="note">الصنف ده لسه من غير سعر في الكتالوج — مش بنخمّن سعر.</div>';
+    }
+    html += '<a class="btn wa" href="https://wa.me/' + num + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">اطلب سعر على واتساب</a>';
+    html += '<a class="btn ghost" href="/shop/">تصفح باقي الأصناف</a>';
+    html += '<div class="note">دي نسخة محفوظة على جهازك وقت الأوفلاين. أول ما النت يرجع هتتحول لصفحة المنتج الأصلية على الموقع.</div>';
+    document.getElementById('card').innerHTML = html;
+    document.title = (it.n || 'منتج') + ' — السبتية استيل لتجارة المعادن';
+  }
+})();
+</script>
+</body>
+</html>
