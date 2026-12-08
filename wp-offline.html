@@ -118,20 +118,20 @@
 
   Promise.resolve().then(function () { return getCatalogue(); })
     .then(function (data) {
-      if (!data || !data.items) return notFound('مش قادرين نقرا الكتالوج المحفوظ.');
+      if (!data || !data.items) return notFound('مش قادرين نقرا الكتالوج المحفوظ. اقفل التطبيق وافتحه تاني والنت شغال عشان ينزّل الأصناف من جديد.');
       var item = null, i;
       for (i = 0; i < data.items.length; i++) {
         var it = data.items[i];
         if (it.sl === slug || String(it.i) === slug) { item = it; break; }
       }
-      if (!item) return notFound('الصنف ده مش محفوظ على الجهاز.');
+      if (!item) return notFound('الصنف ده مش محفوظ على الجهاز. افتحه مرة والنت شغال، أو ابحث عنه في عرض سعر.');
       render(item, data);
     })
-    .catch(function () { notFound('مفيش بيانات محفوظة على الجهاز.'); });
+    .catch(function () { notFound('مفيش بيانات محفوظة على الجهاز. افتح الصفحة دي مرة والنت شغال عشان تتخزن، وبعد كده هتفتح أوفلاين.'); });
 
   function notFound(msg) {
     document.getElementById('card').innerHTML =
-      '<h1>الصفحة مش محفوظة</h1><p class="note">' + esc(msg) +
+      '<h1>الصفحة مش محفوظة — افتحها مرة والنت شغال</h1><p class="note">' + esc(msg) +
       ' افتح الصفحة تاني لما النت يرجع.</p>' +
       '<a class="btn ghost" href="/">ارجع للرئيسية</a>';
   }
@@ -155,6 +155,7 @@
     if (hasPrice) html += '<button class="btn add" data-addquote="1">ضيفه لعرض سعر</button>';
     html += '<a class="btn wa" href="https://wa.me/' + num + '?text=' + encodeURIComponent(txt) + '" target="_blank" rel="noopener">اطلب سعر على واتساب</a>';
     html += '<a class="btn ghost" href="/shop/">تصفح باقي الأصناف</a>';
+    html += '<a class="btn ghost" href="/offline-quote.html">افتح عرض سعر</a>';
     html += '<div class="note">دي نسخة محفوظة على جهازك وقت الأوفلاين. أول ما النت يرجع هتتحول لصفحة المنتج الأصلية على الموقع.</div>';
     shown = it;
     document.getElementById('card').innerHTML = html;

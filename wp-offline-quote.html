@@ -129,6 +129,7 @@
   <button id="tab-items" class="on">الأصناف</button>
   <button id="tab-quote">عرض السعر</button>
   <button id="tab-saved">عروضي</button>
+  <button id="tab-set" style="flex:0 0 46px" title="إعدادات">⚙</button>
 </div>
 
 <div class="app noprint">
@@ -179,6 +180,32 @@
         <button class="btn ghost" id="clear">مسح السلة</button>
       </div>
       <div class="note" style="margin-top:8px">الأسعار بدون ضريبة. الضريبة ١٤٪ بتتحسب تلقائيًا. الطباعة من المتصفح: اختار «حفظ كـ PDF».</div>
+    </div>
+  </section>
+
+  <!-- settings -->
+  <section id="view-set" style="display:none">
+    <div class="card">
+      <b>ربط المزامنة</b>
+      <div class="note" style="margin:6px 0">رابط الوسيط اللي بيرفع العروض على الموقع. سيبه فاضي لو لسه مش متظبط.</div>
+      <input id="syncurl" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" style="text-align:left">
+      <div class="row" style="margin-top:8px;gap:8px">
+        <button class="btn small" id="savesync">حفظ الرابط</button>
+        <button class="btn small ghost" id="testsync">اختبار الاتصال</button>
+      </div>
+      <div class="note" id="syncsaid" style="margin-top:6px"></div>
+    </div>
+    <div class="card">
+      <b>المساحة على الجهاز</b>
+      <div class="note" id="space" style="margin-top:6px">…</div>
+      <div class="row" style="margin-top:8px;gap:8px">
+        <button class="btn small ghost" id="freeimg">مسح الصور المخزنة</button>
+      </div>
+      <div class="note" style="margin-top:6px">الصور بتترجع تلقائيًا لما تتصفح الأصناف تاني.</div>
+    </div>
+    <div class="card">
+      <b>نسخة</b>
+      <div class="note" id="about" style="margin-top:6px"></div>
     </div>
   </section>
 
@@ -327,7 +354,7 @@
 
   function loadCatalogue() {
     return Promise.resolve().then(getCatalogue).then(function (data) {
-      if (!data || !data.items) { $('cnt').textContent = 'الكتالوج المحفوظ مش موجود على الجهاز.'; return; }
+      if (!data || !data.items) { $('cnt').textContent = 'الكتالوج مش محفوظ على الجهاز. افتح التطبيق مرة والنت شغال عشان ينزّل الأصناف، وبعد كده هيشتغل أوفلاين.'; return; }
       items = data.items;
       var cats = {};
       items.forEach(function (it) {
@@ -346,7 +373,7 @@
       $('cnt').textContent = items.length.toLocaleString('en-EG') + ' صنف محفوظ على الجهاز';
       renderList();
     }).catch(function () {
-      $('cnt').textContent = 'تعذر قراءة الكتالوج المحفوظ.';
+      $('cnt').textContent = 'مش قادر أقرا الكتالوج المحفوظ. اقفل التطبيق وافتحه تاني والنت شغال — لو المشكلة فضلت، امسح بيانات الموقع من إعدادات المتصفح ونزّله من جديد.';
     });
   }
 
@@ -499,7 +526,7 @@
       }
       if (out.length) nearMiss = true;
     }
-    if (!out.length) { $('list').innerHTML = '<div class="empty">مفيش نتيجة. جرّب كلمة تانية أو الكود.</div>'; return; }
+    if (!out.length) { $('list').innerHTML = '<div class="empty">مفيش نتيجة للكلمة دي.<br>جرّب كلمة أقصر (مثال: صاج بدل لوح صاج 2 مم) أو اختار قسم من الشرايط فوق.</div>'; return; }
     var html = '';
     if (nearMiss) html += '<div class="note" style="margin-bottom:6px">مفيش مطابقة لكل الكلمات — دي أقرب نتائج:</div>';
     out.forEach(function (it) { html += cardFor(it); });
@@ -819,7 +846,7 @@
   }
 
   $('print').addEventListener('click', function () {
-    if (!cart.length) { toast('السلة فاضية'); return; }
+    if (!cart.length) { toast('السلة فاضية — ضيف أصناف من تبويب «الأصناف» الأول'); return; }
     var changes = priceChanges();
     if (changes.length) {
       if (!warnChanges(changes)) return;   // he wants to fix the prices first
@@ -839,11 +866,11 @@
   }
   function writeStore(list) {
     try { localStorage.setItem(STORE, JSON.stringify(list)); return true; }
-    catch (e) { toast('المساحة على الجهاز مش كافية'); return false; }
+    catch (e) { toast('مساحة الموبايل قليلة — افتح ⚙ وامسح الصور المخزنة، وبعدين احفظ تاني'); return false; }
   }
 
   $('save').addEventListener('click', function () {
-    if (!cart.length) { toast('السلة فاضية'); return; }
+    if (!cart.length) { toast('السلة فاضية — ضيف أصناف من تبويب «الأصناف» الأول'); return; }
     ensureNumbers();
     bumpQno();
     var q = currentQuote();
@@ -941,8 +968,8 @@
     if (q.status === 'synced') { if (!quiet) toast('العرض ده اترفع قبل كده'); return; }
     if (q.syncing) return;                       // already in flight: never post twice
     var url = syncUrl();
-    if (!url) { if (!quiet) toast('المزامنة لسه مش متظبطة — محتاجة رابط الوسيط'); return; }
-    if (!navigator.onLine) { if (!quiet) toast('مفيش نت — العرض محفوظ وهيترفع لما النت يرجع'); return; }
+    if (!url) { if (!quiet) toast('المزامنة مش متظبطة. افتح ⚙ وحط رابط الوسيط مرة واحدة، وبعدها الرفع هيشتغل'); return; }
+    if (!navigator.onLine) { if (!quiet) toast('مفيش نت دلوقتي — العرض محفوظ على الجهاز وهيرفع لوحده أول ما النت يرجع'); return; }
 
     // prices can move while the quote sits on the device: check before it leaves
     var chg = [];
@@ -1014,7 +1041,7 @@
 
   function syncPending(quiet) {
     var pending = readStore().filter(function (x) { return x.status !== 'synced' && !x.syncing; });
-    if (!pending.length) { if (!quiet) toast('مفيش عروض محتاجة مزامنة'); return; }
+    if (!pending.length) { if (!quiet) toast('كل العروض اترفعت خلاص — مفيش حاجة مستنية مزامنة'); return; }
     // one at a time, so a slow link never turns into parallel posts
     var i = 0;
     (function next() {
@@ -1028,7 +1055,7 @@
 
   // ---------- tabs ----------
   function show(name) {
-    ['items', 'quote', 'saved'].forEach(function (n) {
+    ['items', 'quote', 'saved', 'set'].forEach(function (n) {
       $('view-' + n).style.display = n === name ? '' : 'none';
       $('tab-' + n).className = n === name ? 'on' : '';
     });
@@ -1099,6 +1126,55 @@
     if (window.requestIdleCallback) window.requestIdleCallback(fn, { timeout: 8000 });
     else setTimeout(fn, 4000);
   }
+
+  $('tab-set').addEventListener('click', function () {
+    show('set');
+    $('syncurl').value = syncUrl();
+    refreshSpace();
+  });
+
+  $('savesync').addEventListener('click', function () {
+    var v = ($('syncurl').value || '').trim();
+    try {
+      if (v) localStorage.setItem('esb_sync_url', v);
+      else localStorage.removeItem('esb_sync_url');
+    } catch (e) {}
+    $('syncsaid').textContent = v ? 'الرابط اتحفظ على الجهاز.' : 'الرابط اتشال — المزامنة هتفضل متوقفة.';
+  });
+
+  $('testsync').addEventListener('click', function () {
+    var v = ($('syncurl').value || '').trim() || syncUrl();
+    if (!v) { $('syncsaid').textContent = 'مفيش رابط لسه.'; return; }
+    $('syncsaid').textContent = 'بنجرب…';
+    fetch(v, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ idem: 'selftest-' + Date.now(), lines: [] }) })
+      .then(function (r) { return r.text().then(function (t) { return { s: r.status, t: t }; }); })
+      .then(function (res) {
+        $('syncsaid').textContent = res.s < 400
+          ? 'الوسيط رد (' + res.s + '): ' + res.t.slice(0, 120)
+          : 'الوسيط رد بخطأ ' + res.s + ': ' + res.t.slice(0, 120);
+      })
+      .catch(function () { $('syncsaid').textContent = 'مش قادر أوصل للرابط. اتأكد من النت ومن الرابط.'; });
+  });
+
+  function refreshSpace() {
+    var el = $('space');
+    if (!el) return;
+    if (!navigator.storage || !navigator.storage.estimate) { el.textContent = 'المتصفح مش بيقول المساحة.'; return; }
+    navigator.storage.estimate().then(function (e) {
+      el.textContent = 'مستخدم ' + (e.usage / 1048576).toFixed(1) + ' ميجا من أصل ' +
+        (e.quota / 1048576).toFixed(0) + ' ميجا متاحة للتطبيق.';
+    }).catch(function () { el.textContent = 'مش قادر أقرا المساحة.'; });
+  }
+
+  $('freeimg').addEventListener('click', function () {
+    if (!confirm('تمسح الصور المخزنة على الجهاز؟')) return;
+    caches.keys().then(function (keys) {
+      return Promise.all(keys.filter(function (k) { return k.indexOf('img') > -1; })
+        .map(function (k) { return caches.delete(k); }));
+    }).then(function () { refreshSpace(); toast('اتمسحت الصور المخزنة'); });
+  });
+
+  $('about').textContent = 'تطبيق السبتية استيل — نسخة أوفلاين ' + (document.lastModified || '').slice(0, 10);
 
   // ---------- status ----------
   function status() {
