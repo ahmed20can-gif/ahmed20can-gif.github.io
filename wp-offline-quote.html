@@ -645,6 +645,27 @@
     if (!url) { if (!quiet) toast('المزامنة لسه مش متظبطة — محتاجة رابط الوسيط'); return; }
     if (!navigator.onLine) { if (!quiet) toast('مفيش نت — العرض محفوظ وهيترفع لما النت يرجع'); return; }
 
+    // prices can move while the quote sits on the device: check before it leaves
+    var chg = [];
+    q.lines.forEach(function (l) {
+      var cur = bySlug[l.sl];
+      if (!cur) { chg.push({ name: l.n, sl: l.sl, kind: 'gone' }); return; }
+      if (!realPrice(cur.p)) { chg.push({ name: l.n, sl: l.sl, kind: 'noprice' }); return; }
+      if (Math.abs(Number(cur.p) - Number(l.p)) > 0.009) {
+        chg.push({ name: l.n, sl: l.sl, kind: 'moved', from: Number(l.p), to: Number(cur.p) });
+      }
+    });
+    if (chg.length) {
+      if (!warnChanges(chg)) { if (!quiet) toast('اتوقف الرفع — عدّل الأسعار الأول'); return; }
+      q.lines = q.lines.map(function (l) {
+        var c = chg.filter(function (x) { return x.sl === l.sl && x.kind === 'moved'; })[0];
+        return c ? Object.assign({}, l, { p: c.to }) : l;
+      });
+      var l2 = readStore();
+      for (var k = 0; k < l2.length; k++) { if (l2[k].id === id) { l2[k].lines = q.lines; } }
+      writeStore(l2);
+    }
+
     q.syncing = true;
     writeStore(readStore().map(function (x) { return x.id === id ? q : x; }));
     renderSaved();
@@ -658,7 +679,10 @@
 
     fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      // text/plain keeps it a "simple" CORS request: Apps Script web apps cannot
+      // answer the OPTIONS preflight that application/json would trigger. The body
+      // is still JSON and the mediator parses it.
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
