@@ -26,6 +26,12 @@
   .grow{flex:1;min-width:0}
   input,select{font-family:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;width:100%;background:#fff}
   label{font-size:13px;color:var(--muted);display:block;margin-bottom:4px}
+  .cats{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+  .cats:empty{display:none}
+  .cats .chip{flex:none;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;
+    padding:6px 11px;font-size:12.5px;white-space:nowrap}
+  .cats .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .cats .chip span{opacity:.65;font-size:11px}
   .item{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #eef1f6}
   .item:last-child{border-bottom:0}
   .item img{width:52px;height:52px;object-fit:cover;border-radius:9px;background:#eef1f6;flex:none}
@@ -110,7 +116,11 @@
   <!-- items -->
   <section id="view-items">
     <div class="card">
-      <input id="q" type="search" placeholder="ابحث بالاسم أو الكود… (مثال: استانلس 304 أو SS-SHEET)" autocomplete="off">
+      <input id="q" type="search" placeholder="ابحث بالاسم أو الكود… (مثال: الواح صاج ٣٠٤ أو SS-SHEET)" autocomplete="off">
+      <div id="cats" class="cats"></div>
+      <div id="subcats" class="cats"></div>
+      <input id="cat" type="hidden" value="">
+      <input id="cat2" type="hidden" value="">
       <div class="note" id="cnt" style="margin-top:6px">…</div>
     </div>
     <div class="card" id="list"></div>
@@ -294,7 +304,20 @@
     Promise.resolve().then(getCatalogue).then(function (data) {
       if (!data || !data.items) { $('cnt').textContent = 'الكتالوج المحفوظ مش موجود على الجهاز.'; return; }
       items = data.items;
-      items.forEach(function (it) { bySlug[it.sl] = it; });
+      var cats = {};
+      items.forEach(function (it) {
+        bySlug[it.sl] = it;
+        it._h = norm((it.n || '') + ' ' + (it.cn || '') + ' ' + (it.s || '') + ' ' + (it.c || '') + ' ' + (it.pc || ''));
+        if (it.cn) {
+          if (!cats[it.cn]) cats[it.cn] = { n: 0, parent: it.pc || '' };
+          cats[it.cn].n += 1;
+        }
+      });
+      catList = Object.keys(cats).map(function (k) {
+        return { name: k, n: cats[k].n, parent: cats[k].parent };
+      }).sort(function (a, b) { return b.n - a.n; });
+      tops = catList.filter(function (c) { return c.n >= 25; }).slice(0, 14);
+      buildCats();
       $('cnt').textContent = items.length.toLocaleString('en-EG') + ' صنف محفوظ على الجهاز';
       renderList();
     }).catch(function () {
@@ -302,21 +325,164 @@
     });
   }
 
+  // ---------- Arabic-tolerant search ----------
+  function norm(s) {
+    // folds hamza forms, ta-marbuta, alef-maqsura, diacritics, tatweel,
+    // Arabic-Indic digits and punctuation so «إستانلس» finds «استانلس»
+    return String(s == null ? '' : s)
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[\u0623\u0625\u0622\u0671]/g, '\u0627')
+      .replace(/\u0649/g, '\u064A')
+      .replace(/\u0629/g, '\u0647')
+      .replace(/\u0624/g, '\u0648')
+      .replace(/\u0626/g, '\u064A')
+      .replace(/[\u0660-\u0669]/g, function (d) { return String('\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669'.indexOf(d)); })
+      .toLowerCase()
+      .replace(/[^a-z0-9\u0600-\u06FF]+/g, ' ')
+      .trim();
+  }
+  function tokensOf(s) {
+    var n = norm(s);
+    return n ? n.split(' ').filter(Boolean) : [];
+  }
+
+  // كلمات أحمد التجارية -> الكلمات اللي بتبان في الكتالوج. زوّد عليها من هنا وبس.
+  var SYN = {
+    'استانلس': ['ستانلس', 'stainless', 'ss', 'inox'],
+    'ستانلس': ['استانلس', 'stainless', 'ss'],
+    'صاج': ['الواح', 'لوح', 'شيت', 'sheet', 'plate'],
+    'شيت': ['صاج', 'الواح', 'sheet'],
+    'الواح': ['صاج', 'لوح', 'sheet'],
+    'لوح': ['الواح', 'صاج', 'sheet'],
+    'مواسير': ['ماسوره', 'انابيب', 'انبوب', 'pipe', 'tube'],
+    'ماسوره': ['مواسير', 'انابيب', 'pipe', 'tube'],
+    'انابيب': ['مواسير', 'pipe', 'tube'],
+    'فلانشه': ['فلانشات', 'فلنجه', 'flange'],
+    'فلنجه': ['فلانشه', 'فلانشات', 'flange'],
+    'فلانشات': ['فلنجات', 'flange', 'flanges'],
+    'زاويه': ['زوايا', 'angle'],
+    'زوايا': ['زاويه', 'angle'],
+    'كمر': ['كمره', 'beam'],
+    'كمره': ['كمر', 'beam'],
+    'مسمار': ['مسامير', 'bolt'],
+    'مسامير': ['مسمار', 'bolt'],
+    'حديد': ['iron', 'steel'],
+    'نحاس': ['copper', 'brass'],
+    'الومنيوم': ['المونيوم', 'aluminium', 'aluminum'],
+    'المونيوم': ['الومنيوم', 'aluminium', 'aluminum'],
+    'عوامه': ['عوامات', 'float'],
+    'محبس': ['محابس', 'valve'],
+    'محابس': ['محبس', 'valve'],
+    'مرايا': ['لميع', 'مراية', 'mirror', 'polished'],
+    'لميع': ['مرايا', 'polished', 'mirror'],
+    'عوامات': ['عوامه', 'float'],
+    'صاج': ['الواح', 'لوح', 'شيت', 'sheet', 'plate', 'مسامير'],
+    'بوصة': ['بوصه', 'inch'],
+    'بوصه': ['بوصة', 'inch']
+  };
+
+  function expand(t) {
+    var out = [t];
+    if (SYN[t]) out = out.concat(SYN[t]);
+    if (t.length > 3 && t.slice(0, 2) === '\u0627\u0644') out.push(t.slice(2));  // «ال» التعريف
+    return out;
+  }
+  function matches(it, toks) {
+    for (var i = 0; i < toks.length; i++) {
+      var alts = expand(toks[i]), hit = false;
+      for (var j = 0; j < alts.length; j++) {
+        if (alts[j] && it._h.indexOf(alts[j]) > -1) { hit = true; break; }
+      }
+      if (!hit) return false;
+    }
+    return true;
+  }
+
+  var catList = [];
+  var tops = [];
+  var RECENT = 'esb_recent_v1';
+
+  function pushRecent(it) {
+    try {
+      var list = JSON.parse(localStorage.getItem(RECENT) || '[]').filter(function (s) { return s !== it.sl; });
+      list.unshift(it.sl);
+      localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 20)));
+    } catch (e) {}
+  }
+  function recentItems() {
+    try {
+      return JSON.parse(localStorage.getItem(RECENT) || '[]').map(function (s) { return bySlug[s]; }).filter(Boolean);
+    } catch (e) { return []; }
+  }
+
+  function buildCats() {
+    var box = $('cats');
+    if (!box) return;
+    var top = $('cat').value;
+    var html = '<button class="chip' + (top ? '' : ' on') + '" data-cat="">كل الأقسام</button>';
+    tops.forEach(function (c) {
+      html += '<button class="chip' + (top === c.name ? ' on' : '') + '" data-cat="' + esc(c.name) + '">' +
+        esc(c.name) + ' <span>' + c.n + '</span></button>';
+    });
+    box.innerHTML = html;
+
+    var sub = $('subcats');
+    if (!sub) return;
+    var kids = top ? catList.filter(function (c) { return c.parent === top; }) : [];
+    if (!kids.length) { sub.innerHTML = ''; return; }
+    var h2 = '<button class="chip' + ($('cat2').value ? '' : ' on') + '" data-cat2="">كل ' + esc(top) + '</button>';
+    kids.forEach(function (c) {
+      h2 += '<button class="chip' + ($('cat2').value === c.name ? ' on' : '') + '" data-cat2="' + esc(c.name) + '">' +
+        esc(c.name) + ' <span>' + c.n + '</span></button>';
+    });
+    sub.innerHTML = h2;
+  }
+
   // ---------- items view ----------
   function renderList() {
-    var q = ($('q').value || '').trim().toLowerCase();
+    var nearMiss = false;
+    var toks = tokensOf($('q').value);
+    var cat = ($('cat') && $('cat').value) || '';
+    var cat2 = ($('cat2') && $('cat2').value) || '';
     var out = [];
     for (var i = 0; i < items.length && out.length < 60; i++) {
       var it = items[i];
-      if (!q || (it.n || '').toLowerCase().indexOf(q) > -1 ||
-          (it.cn || '').toLowerCase().indexOf(q) > -1 ||
-          (it.s || '').toLowerCase().indexOf(q) > -1) out.push(it);
+      if (cat2 && it.cn !== cat2) continue;
+      if (cat && !cat2 && it.cn !== cat && it.pc !== cat) continue;
+      if (toks.length && !matches(it, toks)) continue;
+      out.push(it);
+    }
+    if (!toks.length && !cat && !cat2) {
+      var rec = recentItems();
+      if (rec.length) {
+        $('list').innerHTML = '<div class="note" style="margin-bottom:6px">آخر الأصناف اللي استخدمتها</div>' +
+          rec.map(cardFor).join('');
+        return;
+      }
+    }
+    if (!out.length && toks.length > 1) {
+      // مفيش نتيجة بكل الكلمات: نوسّع لأي كلمة، ونقول للمستخدم إنها نتائج قريبة
+      for (var k = 0; k < items.length && out.length < 60; k++) {
+        var it2 = items[k];
+        if (cat2 && it2.cn !== cat2) continue;
+        if (cat && !cat2 && it2.cn !== cat && it2.pc !== cat) continue;
+        for (var t2 = 0; t2 < toks.length; t2++) {
+          var alts2 = expand(toks[t2]);
+          if (alts2.some(function (a) { return a && it2._h.indexOf(a) > -1; })) { out.push(it2); break; }
+        }
+      }
+      if (out.length) nearMiss = true;
     }
     if (!out.length) { $('list').innerHTML = '<div class="empty">مفيش نتيجة. جرّب كلمة تانية أو الكود.</div>'; return; }
     var html = '';
-    out.forEach(function (it) {
+    if (nearMiss) html += '<div class="note" style="margin-bottom:6px">مفيش مطابقة لكل الكلمات — دي أقرب نتائج:</div>';
+    out.forEach(function (it) { html += cardFor(it); });
+    $('list').innerHTML = html;
+  }
+
+  function cardFor(it) {
       var priced = realPrice(it.p);
-      html += '<div class="item">' +
+      return '<div class="item">' +
         (it.m ? '<img src="' + esc(it.m) + '" alt="" loading="lazy" onerror="this.style.display=\'none\'">' : '') +
         '<div class="grow"><div class="nm">' + esc(it.n || '') + '</div>' +
         '<div class="sub">' + (it.s ? 'كود ' + esc(it.s) : 'بدون كود') + (it.cn ? ' — ' + esc(it.cn) : '') + '</div></div>' +
@@ -325,9 +491,24 @@
           ? '<div class="pr">' + money(it.p) + ' ج</div><button class="btn small" data-add="' + esc(it.sl) + '">إضافة</button>'
           : '<div class="ask">اطلب سعر</div><button class="btn small ghost" disabled>مش في العرض</button>') +
         '</div></div>';
-    });
-    $('list').innerHTML = html;
   }
+
+  $('cats').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat]');
+    if (!b) return;
+    $('cat').value = b.getAttribute('data-cat');
+    $('cat2').value = '';
+    buildCats();
+    renderList();
+  });
+
+  $('subcats').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-cat2]');
+    if (!b) return;
+    $('cat2').value = b.getAttribute('data-cat2');
+    buildCats();
+    renderList();
+  });
 
   $('list').addEventListener('click', function (e) {
     var b = e.target.closest('[data-add]');
@@ -341,6 +522,7 @@
     var line = cart.filter(function (l) { return l.sl === slug; })[0];
     if (line) line.qty += 1;
     else cart.push({ sl: slug, n: it.n, cn: it.cn, s: it.s, p: Number(it.p), m: it.m, qty: 1 });
+    pushRecent(it);
     persistCart();
     renderCart();
     toast('اتضاف: ' + (it.n || '').slice(0, 40));
