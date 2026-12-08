@@ -42,6 +42,9 @@
   .btn.ghost{background:#fff;color:var(--navy);border:1px solid var(--navy)}
   .btn.small{padding:7px 10px;font-size:13px;border-radius:8px}
   .btn:disabled{opacity:.5;cursor:not-allowed}
+  .ph.small{display:flex;align-items:center;justify-content:center;width:40px;height:40px;flex:none;
+    border-radius:8px;background:#eef1f6;color:var(--navy);font-size:11px;font-weight:700;border:1px solid #dbe2ec}
+  table.lines img.thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:none}
   .qty{display:flex;align-items:center;gap:6px}
   .qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;font-weight:700}
   .qty span{min-width:34px;text-align:center;font-weight:700}
@@ -69,6 +72,22 @@
     body{background:#fff;font-size:12px}
     .noprint,.toast{display:none!important}
     #sheet{display:block}
+  }
+
+  /* on a phone the five-column table turns into one card per line */
+  @media (max-width:640px){
+    html,body{overflow-x:hidden}
+    .app{padding:10px}
+    table.lines{display:block}
+    table.lines thead{display:none}
+    table.lines tbody{display:block}
+    table.lines tr{display:flex;flex-wrap:wrap;align-items:center;gap:8px;
+      border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px}
+    table.lines td{border:0;padding:0;display:block;text-align:right}
+    table.lines td:nth-child(1){flex:1 1 100%}
+    table.lines td:nth-child(4){font-weight:700;color:var(--navy)}
+    table.lines td:nth-child(5){margin-inline-start:auto}
+    .row{flex-wrap:wrap}
   }
   #sheet .q-head{border-bottom:3px solid var(--navy);padding-bottom:8px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-start}
   #sheet .q-head .co{font-size:13px;line-height:1.5}
@@ -516,6 +535,12 @@
     addToCart(b.getAttribute('data-add'));
   });
 
+  function warmImage(src) {
+    // Keep the picture of anything he actually uses: the service worker stores
+    // image requests, so one fetch here is enough to have it offline later.
+    if (!src || !navigator.onLine) return;
+    try { fetch(src, { cache: 'reload' }).catch(function () {}); } catch (e) {}
+  }
   function addToCart(slug) {
     var it = bySlug[slug];
     if (!it || !realPrice(it.p)) return;
@@ -523,6 +548,7 @@
     if (line) line.qty += 1;
     else cart.push({ sl: slug, n: it.n, cn: it.cn, s: it.s, p: Number(it.p), m: it.m, qty: 1 });
     pushRecent(it);
+    warmImage(it.m);
     persistCart();
     renderCart();
     toast('اتضاف: ' + (it.n || '').slice(0, 40));
@@ -553,8 +579,12 @@
       var html = '<table class="lines"><thead><tr><th>المنتج</th><th style="width:110px">الكمية</th>' +
         '<th style="width:92px">السعر</th><th style="width:100px">الإجمالي</th><th style="width:36px"></th></tr></thead><tbody>';
       cart.forEach(function (l, idx) {
-        html += '<tr><td><div style="font-size:13px;font-weight:600">' + esc(l.n || '') + '</div>' +
-          '<div class="note">' + (l.s ? 'كود ' + esc(l.s) : '') + '</div></td>' +
+        html += '<tr><td><div class="row" style="gap:8px;align-items:flex-start">' +
+          '<div class="ph small">' + esc(initials(l.s)) + '</div>' +
+          (l.m ? '<img class="thumb" src="' + esc(l.m) + '" alt="" onload="this.previousElementSibling.style.display=\'none\'" ' +
+            'onerror="this.parentNode.removeChild(this)">' : '') +
+          '<div><div style="font-size:13px;font-weight:600">' + esc(l.n || '') + '</div>' +
+          '<div class="note">' + (l.s ? 'كود ' + esc(l.s) : '') + '</div></div></div></td>' +
           '<td><div class="qty"><button data-dec="' + idx + '">−</button><span>' + l.qty + '</span>' +
           '<button data-inc="' + idx + '">+</button></div></td>' +
           '<td><input data-price="' + idx + '" inputmode="decimal" value="' + l.p + '" style="width:82px;padding:6px"></td>' +
@@ -793,6 +823,7 @@
       $('ono').value = q.ono || ''; $('odate').value = q.odate || '';
       currentId = q.id;
       cart = q.lines.map(function (l) { return { sl: l.sl, n: l.n, cn: l.cn, s: l.s, p: l.p, qty: l.qty, m: l.m }; });
+      cart.forEach(function (l) { warmImage(l.m); });
       persistCart(); renderCart(); show('quote');
       toast('العرض اتفتح — تقدر تطبعه تاني');
     } else if (b.hasAttribute('data-sync')) {
