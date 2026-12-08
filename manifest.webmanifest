@@ -1,0 +1,27 @@
+{
+  "id": "/",
+  "name": "السبتية استيل لتجارة المعادن",
+  "short_name": "السبتية استيل",
+  "description": "كتالوج السبتية استيل لتجارة المعادن: استانلس وحديد وألومنيوم ونحاس — تصفح الأصناف وأعمل عرض سعر بدون نت.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#e6ecf1",
+  "theme_color": "#0a1f31",
+  "categories": ["business", "shopping", "productivity"],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/icon-192-maskable.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/icon-512-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "الأقسام", "short_name": "الأقسام", "url": "/index.html#sections" },
+    { "name": "تواصل معنا", "short_name": "تواصل", "url": "/contact.html" }
+  ]
+}
