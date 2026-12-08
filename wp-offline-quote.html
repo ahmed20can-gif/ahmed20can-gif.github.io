@@ -151,8 +151,9 @@
     <div class="card">
       <div class="row" style="justify-content:space-between">
         <b>العروض المحفوظة على الجهاز</b>
-        <span class="note" id="synced-note"></span>
+        <button class="btn small ghost" id="syncall">مزامنة الكل</button>
       </div>
+      <div class="note" id="synced-note" style="margin-top:4px"></div>
       <div id="saved" style="margin-top:10px"></div>
     </div>
   </section>
@@ -251,7 +252,7 @@
   var items = [];
   var bySlug = {};
   var cart = [];
-  var current = null;          // the saved quote being viewed/printed, if any
+  var currentId = null;        // id of the saved quote currently open (null = new)
 
   function $(id) { return document.getElementById(id); }
   function esc(s) {
@@ -472,7 +473,7 @@
 
   function currentQuote() {
     return {
-      id: 'q' + Date.now(),
+      id: currentId || ('q' + Date.now()),
       created: new Date().toISOString(),
       cust: $('cust').value.trim(),
       phone: $('phone').value.trim(),
@@ -553,16 +554,24 @@
     bumpQno();
     var q = currentQuote();
     var list = readStore();
-    var dup = list.filter(function (x) { return x.qno && x.qno === q.qno && x.cust === q.cust; })[0];
-    if (dup) { dup.lines = q.lines; dup.created = q.created; dup.phone = q.phone; dup.qdate = q.qdate; }
-    else list.unshift(q);
+    var existing = currentId ? list.filter(function (x) { return x.id === currentId; })[0] : null;
+    if (existing) {
+      // updating the quote that is open - keep its upload state and remote id
+      existing.lines = q.lines; existing.cust = q.cust; existing.phone = q.phone;
+      existing.qno = q.qno; existing.qdate = q.qdate; existing.ono = q.ono; existing.odate = q.odate;
+    } else {
+      currentId = q.id;
+      list.unshift(q);
+    }
     if (writeStore(list)) { toast('اتحفظ على الجهاز — في انتظار المزامنة'); renderSaved(); }
   });
 
   $('clear').addEventListener('click', function () {
     if (!cart.length) return;
     if (!confirm('تمسح السلة؟')) return;
-    cart = []; persistCart(); renderCart(); toast('اتمسحت');
+    cart = []; currentId = null; persistCart(); renderCart();
+    $('qno').value = ''; $('ono').value = '';
+    toast('اتمسحت');
   });
 
   function renderSaved() {
@@ -582,6 +591,9 @@
         q.lines.length + ' بند — ' + money(t) + ' ج شامل الضريبة</div></div>' +
         '<span class="pill' + (q.status === 'synced' ? ' synced' : '') + '">' +
         (q.status === 'synced' ? 'مترفع' : 'في انتظار المزامنة') + '</span>' +
+        (q.status === 'synced' ? '' :
+          '<button class="btn small" data-sync="' + esc(q.id) + '">' +
+          (q.syncing ? 'بيترفع…' : 'رفع') + '</button>') +
         '<button class="btn small ghost" data-open="' + esc(q.id) + '">فتح</button>' +
         '<button class="btn small ghost" data-delq="' + esc(q.id) + '">حذف</button></div>';
     });
@@ -597,15 +609,99 @@
       $('cust').value = q.cust || ''; $('phone').value = q.phone || '';
       $('qno').value = q.qno || ''; $('qdate').value = q.qdate || '';
       $('ono').value = q.ono || ''; $('odate').value = q.odate || '';
+      currentId = q.id;
       cart = q.lines.map(function (l) { return { sl: l.sl, n: l.n, cn: l.cn, s: l.s, p: l.p, qty: l.qty, m: l.m }; });
       persistCart(); renderCart(); show('quote');
       toast('العرض اتفتح — تقدر تطبعه تاني');
+    } else if (b.hasAttribute('data-sync')) {
+      syncOne(b.getAttribute('data-sync'));
     } else if (b.hasAttribute('data-delq')) {
       if (!confirm('تحذف العرض؟')) return;
       writeStore(list.filter(function (x) { return x.id !== b.getAttribute('data-delq'); }));
       renderSaved();
     }
   });
+
+  // ---------- sync to the site (one POST per quote, never twice) ----------
+  // SYNC_URL points at the server-side mediator that creates the WooCommerce draft.
+  // It is empty until the mediator exists; the address can also be set per device
+  // with localStorage 'esb_sync_url' so nothing has to be re-published to change it.
+  var SYNC_URL = '';
+
+  function syncUrl() {
+    try { return localStorage.getItem('esb_sync_url') || SYNC_URL; } catch (e) { return SYNC_URL; }
+  }
+
+  function findQuote(id) {
+    return readStore().filter(function (x) { return x.id === id; })[0];
+  }
+
+  function syncOne(id, quiet) {
+    var q = findQuote(id);
+    if (!q) return;
+    if (q.status === 'synced') { if (!quiet) toast('العرض ده اترفع قبل كده'); return; }
+    if (q.syncing) return;                       // already in flight: never post twice
+    var url = syncUrl();
+    if (!url) { if (!quiet) toast('المزامنة لسه مش متظبطة — محتاجة رابط الوسيط'); return; }
+    if (!navigator.onLine) { if (!quiet) toast('مفيش نت — العرض محفوظ وهيترفع لما النت يرجع'); return; }
+
+    q.syncing = true;
+    writeStore(readStore().map(function (x) { return x.id === id ? q : x; }));
+    renderSaved();
+
+    var body = {
+      idem: q.id,                                // stable per quote: the mediator dedupes on it
+      cust: q.cust, phone: q.phone,
+      qno: q.qno, qdate: q.qdate, ono: q.ono, odate: q.odate,
+      lines: q.lines.map(function (l) { return { sku: l.s, name: l.n, qty: l.qty, price: l.p }; })
+    };
+
+    fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
+    }).then(function (res) {
+      var ok = res.j && (res.j.ok === true || res.j.duplicate === true || res.j.id);
+      finishSync(id, ok, res.j);
+    }).catch(function () {
+      finishSync(id, false, null);
+    });
+  }
+
+  function finishSync(id, ok, res) {
+    var list = readStore();
+    var q = list.filter(function (x) { return x.id === id; })[0];
+    if (!q) return;
+    q.syncing = false;
+    if (ok) {
+      q.status = 'synced';
+      q.remoteId = (res && res.id) || null;
+      q.syncedAt = new Date().toISOString();
+      delete q.lastError;
+    } else {
+      q.status = 'pending';
+      q.lastError = (res && res.error) || 'فشل الرفع';
+    }
+    writeStore(list);
+    renderSaved();
+    toast(ok ? 'اترفع كمسودة على الموقع' : 'الرفع فشل — العرض لسه محفوظ على الجهاز');
+  }
+
+  function syncPending(quiet) {
+    var pending = readStore().filter(function (x) { return x.status !== 'synced' && !x.syncing; });
+    if (!pending.length) { if (!quiet) toast('مفيش عروض محتاجة مزامنة'); return; }
+    // one at a time, so a slow link never turns into parallel posts
+    var i = 0;
+    (function next() {
+      if (i >= pending.length) return;
+      syncOne(pending[i++].id, true);
+      setTimeout(next, 1200);
+    })();
+  }
+
+  window.addEventListener('online', function () { syncPending(true); });
 
   // ---------- tabs ----------
   function show(name) {
@@ -619,6 +715,8 @@
   $('tab-quote').addEventListener('click', function () { show('quote'); });
   $('tab-saved').addEventListener('click', function () { show('saved'); });
   $('q').addEventListener('input', renderList);
+
+  $('syncall').addEventListener('click', function () { syncPending(false); });
 
   // ---------- status ----------
   function status() {
