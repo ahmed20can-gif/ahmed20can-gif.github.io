@@ -60,7 +60,8 @@
   .empty{padding:22px;text-align:center;color:var(--muted)}
   .pill{display:inline-block;font-size:11px;padding:3px 8px;border-radius:999px;background:#fff7ed;color:var(--warn);border:1px solid #fed7aa}
   .pill.synced{background:#ecfdf5;color:var(--ok);border-color:#a7f3d0}
-  .qcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center}
+  .qcard{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .qerr{flex:0 0 100%;font-size:12px;line-height:1.6;color:#b3261e;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:6px 8px;margin-top:2px}
   .qcard .grow b{display:block;font-size:15px}
   .qcard .grow .sub{font-size:12px;color:var(--muted)}
   .toast{position:fixed;top:0;left:0;right:0;background:#111827;color:#fff;padding:12px 16px;font-size:14px;
@@ -734,7 +735,8 @@
     // the printed sheet uses the same shape as his own quotes: DD-MM-YYYY
     if (!iso) return '';
     var m = String(iso).match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    return m ? (m[3] + '-' + m[2] + '-' + m[1]) : String(iso);
+    // \u2066..\u2069 = عزل من اليمين للشمال: الرقم يظهر يوم-شهر-سنة مهما كان اتجاه السطر
+    return m ? ('\u2066' + m[3] + '-' + m[2] + '-' + m[1] + '\u2069') : String(iso);
   }
   function initials(sku) {
     var s = String(sku || '').replace(/[^A-Za-z0-9]/g, '');
@@ -918,14 +920,15 @@
       html += '<div class="qcard"><div class="grow"><b>' + esc(q.cust || 'بدون اسم') + '</b>' +
         '<div class="sub">عرض ' + esc(q.qno || '—') + ' — ' + esc(fmtDate(q.qdate)) + ' — ' +
         q.lines.length + ' بند — ' + money(t) + ' ج شامل الضريبة</div>' +
-        (q.status !== 'synced' && q.lastError ? '<div class="sub err">' + esc(q.lastError) + '</div>' : '') + '</div>' +
+        '</div>' +
         '<span class="pill' + (q.status === 'synced' ? ' synced' : '') + '">' +
         (q.status === 'synced' ? 'مترفع' : 'في انتظار المزامنة') + '</span>' +
         (q.status === 'synced' ? '' :
           '<button class="btn small" data-sync="' + esc(q.id) + '">' +
           (q.syncing ? 'بيترفع…' : 'رفع') + '</button>') +
         '<button class="btn small ghost" data-open="' + esc(q.id) + '">فتح</button>' +
-        '<button class="btn small ghost" data-delq="' + esc(q.id) + '">حذف</button></div>';
+        '<button class="btn small ghost" data-delq="' + esc(q.id) + '">حذف</button>' +
+        (q.status !== 'synced' && q.lastError ? '<div class="qerr">' + esc(q.lastError) + '</div>' : '') + '</div>';
     });
     $('saved').innerHTML = html;
   }
@@ -1043,7 +1046,7 @@
   // كل رفض من الوسيط بيتقال بالعربي ومعاه اللي يعمله، مش كود إنجليزي
   function syncErrorText(code) {
     var m = {
-      idem_conflict: 'العرض ده اتغير بعد ما اترفع قبل كده. اعمله عرض جديد برقم جديد وارفعه، أو راجع الأسعار وارفع نسخة تانية',
+      idem_conflict: 'العرض ده اتغير بعد ما اترفع قبل كده. اعمله عرض جديد وارفعه، أو راجع الأسعار وارفع تاني',
       unauthorized: 'الجهاز ده مش مصرّح له بالرفع. افتح ⚙ وحط التوكن السري اللي اتداك',
       rate_limited: 'رفعت عروض كتير في وقت قصير. استنى شوية والعرض هيرفع لوحده',
       price_mismatch: 'سعر صنف في العرض مش مطابق للسعر الحالي على الموقع. راجع الأسعار وارفع تاني',
