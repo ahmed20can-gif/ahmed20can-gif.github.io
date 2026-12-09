@@ -188,7 +188,10 @@
     <div class="card">
       <b>ربط المزامنة</b>
       <div class="note" style="margin:6px 0">رابط الوسيط اللي بيرفع العروض على الموقع. سيبه فاضي لو لسه مش متظبط.</div>
+      <div class="note" id="synclock" style="margin:6px 0;color:#b45309"></div>
       <input id="syncurl" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" style="text-align:left">
+      <div class="note" style="margin:8px 0 4px">توكن الجهاز (بيديه أحمد مرة واحدة لكل جهاز)</div>
+      <input id="synctoken" type="password" dir="ltr" style="text-align:left" placeholder="التوكن السري">
       <div class="row" style="margin-top:8px;gap:8px">
         <button class="btn small" id="savesync">حفظ الرابط</button>
         <button class="btn small ghost" id="testsync">اختبار الاتصال</button>
@@ -953,7 +956,17 @@
   // It is empty until the mediator exists; the address can also be set per device
   // with localStorage 'esb_sync_url' so nothing has to be re-published to change it.
   var SYNC_URL = '';
+  // المزامنة مقفولة لحد ما الوسيط يتأمّن (توكن + تحقق سيرفر + منع تلاعب).
+  // ما تتفتحش غير بعد ما البنود الأمنية تخلص ويتكتب هنا true.
+  var SYNC_READY = false;
 
+  function syncReady() {
+    if (SYNC_READY) return true;
+    try { return localStorage.getItem('esb_sync_dev') === '1'; } catch (e) { return false; }  // للاختبار المحلي بس
+  }
+  function syncToken() {
+    try { return localStorage.getItem('esb_sync_token') || ''; } catch (e) { return ''; }
+  }
   function syncUrl() {
     try { return localStorage.getItem('esb_sync_url') || SYNC_URL; } catch (e) { return SYNC_URL; }
   }
@@ -967,6 +980,10 @@
     if (!q) return;
     if (q.status === 'synced') { if (!quiet) toast('العرض ده اترفع قبل كده'); return; }
     if (q.syncing) return;                       // already in flight: never post twice
+    if (!syncReady()) {
+      if (!quiet) toast('الرفع مقفول لحد ما نأمّن الوسيط (توكن + تحقق من السيرفر). العرض محفوظ على الجهاز وهيرفع بعد كده');
+      return;
+    }
     var url = syncUrl();
     if (!url) { if (!quiet) toast('المزامنة مش متظبطة. افتح ⚙ وحط رابط الوسيط مرة واحدة، وبعدها الرفع هيشتغل'); return; }
     if (!navigator.onLine) { if (!quiet) toast('مفيش نت دلوقتي — العرض محفوظ على الجهاز وهيرفع لوحده أول ما النت يرجع'); return; }
@@ -997,6 +1014,7 @@
     renderSaved();
 
     var body = {
+      token: syncToken(),                        // بيتقارن ببصمة التوكن على السيرفر
       idem: q.id,                                // stable per quote: the mediator dedupes on it
       cust: q.cust, phone: q.phone,
       qno: q.qno, qdate: q.qdate, ono: q.ono, odate: q.odate,
@@ -1130,14 +1148,20 @@
   $('tab-set').addEventListener('click', function () {
     show('set');
     $('syncurl').value = syncUrl();
+    $('synctoken').value = syncToken();
+    $('synclock').textContent = syncReady()
+      ? 'المزامنة مفتوحة.'
+      : 'المزامنة مقفولة دلوقتي لحد ما يتظبط الوسيط الآمن (توكن + تحقق من السيرفر + منع التكرار). العروض بتتحفظ على الجهاز عادي.';
     refreshSpace();
   });
 
   $('savesync').addEventListener('click', function () {
     var v = ($('syncurl').value || '').trim();
+    var tk = ($('synctoken').value || '').trim();
     try {
       if (v) localStorage.setItem('esb_sync_url', v);
       else localStorage.removeItem('esb_sync_url');
+      if (tk) localStorage.setItem('esb_sync_token', tk);
     } catch (e) {}
     $('syncsaid').textContent = v ? 'الرابط اتحفظ على الجهاز.' : 'الرابط اتشال — المزامنة هتفضل متوقفة.';
   });
