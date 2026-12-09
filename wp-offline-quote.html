@@ -1282,6 +1282,8 @@
     else setTimeout(fn, 4000);
   }
 
+  $('tab-orders').addEventListener('click', function () { show('orders'); });
+
   $('tab-set').addEventListener('click', function () {
     show('set');
     $('syncurl').value = syncUrl();
