@@ -188,15 +188,14 @@
   <!-- settings -->
   <section id="view-set" style="display:none">
     <div class="card">
-      <b>ربط المزامنة</b>
-      <div class="note" style="margin:6px 0">رابط الوسيط اللي بيرفع العروض على الموقع. سيبه فاضي لو لسه مش متظبط.</div>
+      <b>الرفع على الموقع</b>
+      <div class="note" id="session" style="margin:6px 0">…</div>
       <div class="note" id="synclock" style="margin:6px 0;color:#b45309"></div>
-      <input id="syncurl" placeholder="https://script.google.com/macros/s/.../exec" dir="ltr" style="text-align:left">
-      <div class="note" style="margin:8px 0 4px">توكن الجهاز (بيديه أحمد مرة واحدة لكل جهاز)</div>
-      <input id="synctoken" type="password" dir="ltr" style="text-align:left" placeholder="التوكن السري">
+      <input id="syncurl" dir="ltr" style="text-align:left;display:none">
       <div class="row" style="margin-top:8px;gap:8px">
-        <button class="btn small" id="savesync">حفظ الرابط</button>
+        <button class="btn small" id="savesync" style="display:none">حفظ</button>
         <button class="btn small ghost" id="testsync">اختبار الاتصال</button>
+        <button class="btn small ghost" id="refreshauth">تحديث الجلسة</button>
       </div>
       <div class="note" id="syncsaid" style="margin-top:6px"></div>
     </div>
@@ -961,19 +960,81 @@
   // It is empty until the mediator exists; the address can also be set per device
   // with localStorage 'esb_sync_url' so nothing has to be re-published to change it.
   var SYNC_URL = '';
-  // المزامنة مقفولة لحد ما الوسيط يتأمّن (توكن + تحقق سيرفر + منع تلاعب).
-  // ما تتفتحش غير بعد ما البنود الأمنية تخلص ويتكتب هنا true.
-  var SYNC_READY = false;
+  // الرفع بيتحقق بجلسة ووردبريس على السيرفر (nonce + صلاحية إدارة ووكومرس).
+  // مفيش أي مفتاح في الصفحة؛ لو الجلسة مش موجودة الرفع بيقف والعروض بتتحفظ.
+  var SYNC_READY = true;
 
-  function syncReady() {
-    if (SYNC_READY) return true;
-    try { return localStorage.getItem('esb_sync_dev') === '1'; } catch (e) { return false; }  // للاختبار المحلي بس
+  // الجلسة: مفيش أي مفتاح في الصفحة. بنجيب nonce من الموقع (نفس الأصل) وبنسجل عليه
+  // كل نداء، والكوكيز بتروح مع الطلب. لو انتهى بنجدد مرة ونعيد، ولو لسه مرفوض بنوقف.
+  var API = '/wp-json/esb-offline/v1/';
+  function apiBase() {
+    try { var o = localStorage.getItem('esb_api_base'); if (o) return o; } catch (e) {}   // للاختبار المحلي
+    return API;
   }
-  function syncToken() {
-    try { return localStorage.getItem('esb_sync_token') || ''; } catch (e) { return ''; }
-  }
+  function devMode() { try { return localStorage.getItem('esb_sync_dev') === '1'; } catch (e) { return false; } }
   function syncUrl() {
-    try { return localStorage.getItem('esb_sync_url') || SYNC_URL; } catch (e) { return SYNC_URL; }
+    try { var o = localStorage.getItem('esb_sync_url'); if (o) return o; } catch (e) {}    // للاختبار المحلي
+    return apiBase() + 'quote';
+  }
+  function ordersUrl() { return apiBase() + 'orders'; }
+  function nonceUrl() {
+    try { var o = localStorage.getItem('esb_nonce_url'); if (o) return o; } catch (e) {}
+    return apiBase() + 'nonce';
+  }
+  function cachedNonce() { try { return localStorage.getItem('esb_nonce') || ''; } catch (e) { return ''; } }
+  function saveNonce(n, info) {
+    try {
+      if (n) localStorage.setItem('esb_nonce', n);
+      localStorage.setItem('esb_nonce_at', String(Date.now()));
+      if (info) localStorage.setItem('esb_who', JSON.stringify(info));
+    } catch (e) {}
+  }
+  function whoAmI() {
+    try { return JSON.parse(localStorage.getItem('esb_who') || 'null'); } catch (e) { return null; }
+  }
+  // بنجيب nonce جديد من الموقع. بيرجع {nonce, loggedIn, canManage, user} أو null لو مفيش نت.
+  function fetchNonce() {
+    return fetch(nonceUrl(), { credentials: 'include', cache: 'no-store' })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; }); })
+      .then(function (res) {
+        var j = res.j || {};
+        if (res.status === 200 && j.nonce) {
+          saveNonce(j.nonce, { loggedIn: j.loggedIn !== false, canManage: j.canManage !== false, user: j.user || '' });
+          return j.nonce;
+        }
+        saveNonce('', { loggedIn: false, canManage: false, user: '' });
+        return '';
+      })
+      .catch(function () { return ''; });
+  }
+  function ensureNonce() {
+    var n = cachedNonce();
+    return n ? Promise.resolve(n) : fetchNonce();
+  }
+  function syncReady() {
+    if (devMode()) return true;                    // للاختبار المحلي بس
+    if (cachedNonce()) return true;
+    return navigator.onLine;                       // أونلاين: بنجيب الـnonce في نفس الطلب
+  }
+  // نداء واحد للـAPI مع تجديد nonce مرة واحدة لو رجع 401/403
+  function apiCall(path, opts, retried) {
+    opts = opts || {};
+    return ensureNonce().then(function (n) {
+      var headers = Object.assign({}, opts.headers || {});
+      if (n) headers['X-WP-Nonce'] = n;
+      var init = Object.assign({}, opts, { credentials: 'include', cache: 'no-store', headers: headers });
+      return fetch(apiBase() + path, init);
+    }).then(function (r) {
+      if ((r.status === 401 || r.status === 403) && !retried) {
+        return fetchNonce().then(function (n2) {
+          if (!n2) return { status: r.status, j: { ok: false, error: 'auth' } };
+          return apiCall(path, opts, true).then(function (r2) {
+            return r2.json().catch(function () { return {}; }).then(function (j2) { return { status: r2.status, j: j2 }; });
+          });
+        });
+      }
+      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
+    }).catch(function () { return { status: 0, j: { ok: false, error: 'offline' } }; });
   }
 
   function findQuote(id) {
@@ -986,7 +1047,7 @@
     if (q.status === 'synced') { if (!quiet) toast('العرض ده اترفع قبل كده'); return; }
     if (q.syncing) return;                       // already in flight: never post twice
     if (!syncReady()) {
-      if (!quiet) toast('الرفع مقفول لحد ما نأمّن الوسيط (توكن + تحقق من السيرفر). العرض محفوظ على الجهاز وهيرفع بعد كده');
+      if (!quiet) toast('محتاج نت أول مرة عشان نجيب جلسة الرفع. العرض محفوظ على الجهاز وهيرفع بعد كده');
       return;
     }
     var url = syncUrl();
@@ -1019,27 +1080,23 @@
     renderSaved();
 
     var body = {
-      token: syncToken(),                        // بيتقارن ببصمة التوكن على السيرفر
       idem: q.id,                                // stable per quote: the mediator dedupes on it
       cust: q.cust, phone: q.phone,
       qno: q.qno, qdate: q.qdate, ono: q.ono, odate: q.odate,
       lines: q.lines.map(function (l) { return { sku: l.s, name: l.n, qty: l.qty, price: l.p }; })
     };
 
-    fetch(url, {
+    apiCall('quote', {
       method: 'POST',
-      // text/plain keeps it a "simple" CORS request: Apps Script web apps cannot
-      // answer the OPTIONS preflight that application/json would trigger. The body
-      // is still JSON and the mediator parses it.
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
-    }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, j: j }; });
     }).then(function (res) {
       var ok = res.j && (res.j.ok === true || res.j.duplicate === true || res.j.id);
+      if (!ok && (res.status === 401 || res.status === 403)) {
+        finishSync(id, false, { error: 'auth', status: res.status });   // الجلسة انتهت: وقّف واطلب تجديد
+        return;
+      }
       finishSync(id, ok, res.j);
-    }).catch(function () {
-      finishSync(id, false, null);
     });
   }
 
@@ -1047,7 +1104,8 @@
   function syncErrorText(code) {
     var m = {
       idem_conflict: 'العرض ده اتغير بعد ما اترفع قبل كده. اعمله عرض جديد وارفعه، أو راجع الأسعار وارفع تاني',
-      unauthorized: 'الجهاز ده مش مصرّح له بالرفع. افتح ⚙ وحط التوكن السري اللي اتداك',
+      auth: 'الجلسة انتهت. العرض محفوظ على الجهاز — سجّل دخول على الموقع واضغط «تحديث الجلسة» في ⚙ عشان الرفع يكمل',
+      offline: 'مفيش نت — العرض محفوظ وهيرفع لوحده أول ما النت يرجع',
       rate_limited: 'رفعت عروض كتير في وقت قصير. استنى شوية والعرض هيرفع لوحده',
       price_mismatch: 'سعر صنف في العرض مش مطابق للسعر الحالي على الموقع. راجع الأسعار وارفع تاني',
       unknown_sku: 'صنف في العرض مش موجود في الكتالوج. شيله وارفع تاني',
@@ -1173,29 +1231,43 @@
   $('tab-set').addEventListener('click', function () {
     show('set');
     $('syncurl').value = syncUrl();
-    $('synctoken').value = syncToken();
-    $('synclock').textContent = syncReady()
-      ? 'المزامنة مفتوحة.'
-      : 'المزامنة مقفولة دلوقتي لحد ما يتظبط الوسيط الآمن (توكن + تحقق من السيرفر + منع التكرار). العروض بتتحفظ على الجهاز عادي.';
+    paintSession();
+    if (navigator.onLine) fetchNonce().then(paintSession);
     refreshSpace();
   });
 
   $('savesync').addEventListener('click', function () {
     var v = ($('syncurl').value || '').trim();
-    var tk = ($('synctoken').value || '').trim();
     try {
       if (v) localStorage.setItem('esb_sync_url', v);
       else localStorage.removeItem('esb_sync_url');
-      if (tk) localStorage.setItem('esb_sync_token', tk);
     } catch (e) {}
     $('syncsaid').textContent = v ? 'الرابط اتحفظ على الجهاز.' : 'الرابط اتشال — المزامنة هتفضل متوقفة.';
   });
 
+  function paintSession() {
+    var w = whoAmI() || {};
+    var li = !!cachedNonce() && w.loggedIn !== false && w.canManage !== false;
+    $('session').innerHTML = li
+      ? '<b style="color:#166534">الرفع شغال على حسابك المسجل' + (w.user ? ': ' + esc(w.user) : '') + '</b>'
+      : '<b style="color:#b91c1c">مش مسجل دخول على الموقع</b> — العروض بتتحفظ على الجهاز، والرفع بيقف لحد ما تسجل دخول وتضغط «تحديث الجلسة».';
+    $('synclock').textContent = li
+      ? 'المزامنة مفتوحة — الأوردر بيتعمل pending بدون دفع، والسيرفر بيراجع الأسعار ويمنع التكرار.'
+      : 'الرفع مقفول لحد ما تسجل دخول. العروض بتتحفظ على الجهاز عادي.';
+  }
+
+  $('refreshauth').addEventListener('click', function () {
+    if (!navigator.onLine) { $('syncsaid').textContent = 'محتاج نت عشان نجدد الجلسة.'; return; }
+    $('syncsaid').textContent = 'بنجدد الجلسة…';
+    fetchNonce().then(function (n) {
+      paintSession();
+      $('syncsaid').textContent = n ? 'الجلسة اتجددت.' : 'مفيش جلسة — سجّل دخول على الموقع الأول.';
+    });
+  });
+
   $('testsync').addEventListener('click', function () {
-    var v = ($('syncurl').value || '').trim() || syncUrl();
-    if (!v) { $('syncsaid').textContent = 'مفيش رابط لسه.'; return; }
     $('syncsaid').textContent = 'بنجرب…';
-    fetch(v, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ idem: 'selftest-' + Date.now(), lines: [] }) })
+    apiCall('quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idem: 'selftest-' + Date.now(), lines: [] }) })
       .then(function (r) { return r.text().then(function (t) { return { s: r.status, t: t }; }); })
       .then(function (res) {
         $('syncsaid').textContent = res.s < 400

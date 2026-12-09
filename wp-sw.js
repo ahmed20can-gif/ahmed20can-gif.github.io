@@ -108,7 +108,7 @@ function navigation(req, bg) {
       if (hit) return hit;
       // product URL offline -> offline shell, which renders from the cached catalogue
       const u = new URL(req.url);
-      if (/^\/product\//.test(u.pathname)) {
+      if (/^\/(product|product-category)\//.test(u.pathname)) {
         const shell = await cache.match('/offline.html');
         if (shell) return shell;
       }
