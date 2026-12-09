@@ -131,6 +131,7 @@
   <button id="tab-items" class="on">الأصناف</button>
   <button id="tab-quote">عرض السعر</button>
   <button id="tab-saved">عروضي</button>
+  <button id="tab-orders">الطلبات</button>
   <button id="tab-set" style="flex:0 0 46px" title="إعدادات">⚙</button>
 </div>
 
@@ -214,6 +215,15 @@
   </section>
 
   <!-- saved -->
+  <section id="view-orders" style="display:none">
+    <div class="card">
+      <b>آخر الطلبات على الموقع</b>
+      <div class="note" id="ord-updated" style="margin-top:6px">…</div>
+      <div id="ord-list" style="margin-top:8px"></div>
+      <button class="btn ghost" id="ord-refresh" style="margin-top:10px">تحديث من الموقع</button>
+    </div>
+  </section>
+
   <section id="view-saved" style="display:none">
     <div class="card">
       <div class="row" style="justify-content:space-between">
@@ -1037,6 +1047,49 @@
     }).catch(function () { return { status: 0, j: { ok: false, error: 'offline' } }; });
   }
 
+  var ORDKEY = 'esb_orders_v1';
+  function readOrders() {
+    try { return JSON.parse(localStorage.getItem(ORDKEY) || 'null'); } catch (e) { return null; }
+  }
+  function fmtWhen(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return String(iso);
+    var p2 = function (n) { return String(n).padStart(2, '0'); };
+    return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' — ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  }
+  function renderOrders() {
+    var box = $('ord-list'), note = $('ord-updated');
+    var c = readOrders();
+    if (!c || !c.orders || !c.orders.length) {
+      note.textContent = navigator.onLine ? 'بتجيب آخر الطلبات…' : 'مفيش طلبات محفوظة على الجهاز لسه. افتح الشاشة والنت شغال مرة.';
+      box.innerHTML = '';
+      return;
+    }
+    note.innerHTML = 'آخر تحديث: <b>' + esc(fmtWhen(c.server_time)) + '</b>' + (navigator.onLine ? '' : ' — بتقرا النسخة المحفوظة');
+    box.innerHTML = c.orders.map(function (o) {
+      return '<div class="qcard"><div class="grow"><b>طلب #' + esc(o.number || o.id || '') + '</b>' +
+        '<div class="sub">' + esc(o.date || '') + ' — ' + esc(o.status || '') + ' — ' + esc(String(o.items || '')) + ' بند</div></div>' +
+        '<div style="font-weight:700">' + money(o.total) + ' ' + esc(o.currency || 'EGP') + '</div></div>';
+    }).join('');
+  }
+  function loadOrders(force) {
+    if (!navigator.onLine && !force) { renderOrders(); return; }
+    apiCall('orders?limit=50', { method: 'GET' }).then(function (res) {
+      if (res.j && res.j.ok && res.j.orders) {
+        try { localStorage.setItem(ORDKEY, JSON.stringify({ orders: res.j.orders, server_time: res.j.server_time || new Date().toISOString() })); } catch (e) {}
+        renderOrders();
+      } else if (res.status === 401 || res.status === 403) {
+        $('ord-updated').textContent = 'الجلسة انتهت — سجّل دخول واضغط «تحديث من الموقع».';
+      } else if (!readOrders()) {
+        $('ord-updated').textContent = 'مش قادرين نجيب الطلبات دلوقتي.';
+      }
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target && e.target.id === 'ord-refresh') loadOrders(true);
+  });
+
   function findQuote(id) {
     return readStore().filter(function (x) { return x.id === id; })[0];
   }
@@ -1156,11 +1209,12 @@
 
   // ---------- tabs ----------
   function show(name) {
-    ['items', 'quote', 'saved', 'set'].forEach(function (n) {
+    ['items', 'quote', 'saved', 'orders', 'set'].forEach(function (n) {
       $('view-' + n).style.display = n === name ? '' : 'none';
       $('tab-' + n).className = n === name ? 'on' : '';
     });
     if (name === 'saved') renderSaved();
+    if (name === 'orders') { renderOrders(); loadOrders(false); }
   }
   $('tab-items').addEventListener('click', function () { show('items'); });
   $('tab-quote').addEventListener('click', function () { show('quote'); });

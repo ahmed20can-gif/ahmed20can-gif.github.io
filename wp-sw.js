@@ -10,7 +10,7 @@
      with a size ceiling enforced on the page side
    - BUILD constant is bumped per deploy; old caches are dropped on activate
    ============================================================ */
-const BUILD = '__BUILD__';
+const BUILD = '202612092105';
 const PREFIX = 'esb2-';
 const SHELL = PREFIX + 'shell-' + BUILD;
 const DATA = PREFIX + 'data-' + BUILD;
