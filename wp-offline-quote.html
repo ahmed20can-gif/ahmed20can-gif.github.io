@@ -1058,6 +1058,28 @@
     var p2 = function (n) { return String(n).padStart(2, '0'); };
     return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + '/' + d.getFullYear() + ' — ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
   }
+  var ST_AR = { pending: 'قيد الانتظار', processing: 'قيد التنفيذ', completed: 'مكتمل', cancelled: 'ملغي',
+    refunded: 'مرتجع', 'on-hold': 'معلّق', failed: 'فاشل', draft: 'مسودة' };
+
+  // بنود الطلب بتيجي من الـAPI كـobjects، مش نص — بنقرا الاسم والكمية والإجمالي كل واحد لوحده
+  function ordLines(o) {
+    var li = o.line_items || o.lines || o.items || [];
+    if (!li.length) return { n: 0, txt: '' };
+    var parts = li.map(function (x) {
+      if (x == null) return '';
+      if (typeof x !== 'object') return esc(String(x));
+      var nm = x.name || x.n || x.title || x.sku || 'صنف';
+      var qy = (x.quantity != null ? x.quantity : (x.qty != null ? x.qty : 1));
+      return esc(String(nm)) + ' × ' + esc(String(qy));
+    }).filter(Boolean);
+    return { n: li.length, txt: parts.join(' · ') };
+  }
+  function ordDate(v) {
+    if (!v) return '';
+    var s = String(v);
+    var m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (m[3] + '/' + m[2] + '/' + m[1]) : s;
+  }
   function renderOrders() {
     var box = $('ord-list'), note = $('ord-updated');
     var c = readOrders();
@@ -1068,9 +1090,17 @@
     }
     note.innerHTML = 'آخر تحديث: <b>' + esc(fmtWhen(c.server_time)) + '</b>' + (navigator.onLine ? '' : ' — بتقرا النسخة المحفوظة');
     box.innerHTML = c.orders.map(function (o) {
-      return '<div class="qcard"><div class="grow"><b>طلب #' + esc(o.number || o.id || '') + '</b>' +
-        '<div class="sub">' + esc(o.date || '') + ' — ' + esc(o.status || '') + ' — ' + esc(String(o.items || '')) + ' بند</div></div>' +
-        '<div style="font-weight:700">' + money(o.total) + ' ' + esc(o.currency || 'EGP') + '</div></div>';
+      var ln = ordLines(o);
+      var st = ST_AR[String(o.status || '')] || String(o.status || '');
+      var cur = String(o.currency || 'EGP').toUpperCase() === 'EGP' ? 'ج.م' : (o.currency || 'ج.م');
+      var total = (o.total != null) ? money(o.total) + ' ' + cur : '';
+      return '<div class="qcard"><div class="grow">' +
+        '<b>طلب #' + esc(String(o.number || o.id || '')) + '</b>' +
+        '<div class="sub">' + esc(ordDate(o.date || o.date_created || '')) +
+          (st ? ' — ' + esc(st) : '') + (total ? ' — ' + esc(total) : '') +
+          (ln.n ? ' — ' + ln.n + ' بند' : '') + '</div>' +
+        (ln.txt ? '<div class="sub">' + ln.txt + '</div>' : '') +
+        '</div></div>';
     }).join('');
   }
   function loadOrders(force) {
