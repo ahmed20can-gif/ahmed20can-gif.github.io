@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>بانر المناسبة — السبتية استيل</title>
+<style>
+  html,body{margin:0;padding:0;background:#0e141a;overflow:hidden}
+  .occ-banner .occ-body{min-height:300px;padding:26px 20px}
+  .occ-banner .occ-title{font-size:clamp(22px,3.4vw,38px)}
+  .occ-banner .occ-sub{margin-bottom:14px}
+  .occ-none{padding:24px;color:#8b9aa8;font:700 14px/1.6 Tahoma,sans-serif;text-align:center}
+</style>
+</head>
+<body>
+<script src="/assets/occasions.js?v=1" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    setTimeout(function () {
+      if (!document.getElementById('occBanner')) {
+        var d = document.createElement('div');
+        d.className = 'occ-none';
+        d.textContent = 'مفيش مناسبة اليوم';
+        document.body.appendChild(d);
+      }
+    }, 1500);
+  });
+</script>
+</body>
+</html>
