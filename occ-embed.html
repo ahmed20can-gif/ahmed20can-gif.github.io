@@ -5,11 +5,23 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>بانر المناسبة — السبتية استيل</title>
 <style>
-  html,body{margin:0;padding:0;background:#0e141a;overflow:hidden}
+  html,body{margin:0;padding:0;background:#0e141a;overflow:hidden;
+    font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic",system-ui,sans-serif}
   .occ-banner .occ-body{min-height:300px;padding:26px 20px}
   .occ-banner .occ-title{font-size:clamp(22px,3.4vw,38px)}
   .occ-banner .occ-sub{margin-bottom:14px}
-  .occ-none{padding:24px;color:#8b9aa8;font:700 14px/1.6 Tahoma,sans-serif;text-align:center}
+  .brandband{position:relative;min-height:300px;display:flex;flex-direction:column;justify-content:center;
+    align-items:flex-start;text-align:right;padding:26px 22px;box-sizing:border-box;color:#fff;
+    background:
+      radial-gradient(120% 120% at 8% 50%,rgba(176,141,87,.22),transparent 55%),
+      repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.12) 1px 3px),
+      linear-gradient(270deg,#0e141a 0%,#141c24 45%,#1d2833 100%)}
+  .brandband .bk{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.6px;color:#e8c88a;
+    border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:5px 14px;margin-bottom:14px}
+  .brandband h2{margin:0 0 10px;font-size:clamp(22px,3.4vw,38px);line-height:1.25;font-weight:800}
+  .brandband p{margin:0 0 18px;font-size:clamp(14px,1.6vw,17px);color:rgba(255,255,255,.88);line-height:1.7}
+  .brandband a{display:inline-block;background:#128c7e;color:#fff;font-weight:800;font-size:15px;
+    padding:11px 22px;border-radius:12px;text-decoration:none}
 </style>
 </head>
 <body>
@@ -17,12 +29,14 @@
 <script>
   document.addEventListener('DOMContentLoaded', function () {
     setTimeout(function () {
-      if (!document.getElementById('occBanner')) {
-        var d = document.createElement('div');
-        d.className = 'occ-none';
-        d.textContent = 'مفيش مناسبة اليوم';
-        document.body.appendChild(d);
-      }
+      if (document.getElementById('occBanner')) return;
+      var d = document.createElement('div');
+      d.className = 'brandband';
+      d.innerHTML = '<span class="bk">&#9670; السبتية استيل لتجارة المعادن</span>' +
+        '<h2>خامات ولوازم المعادن في مكان واحد</h2>' +
+        '<p>استانلس وحديد وألومنيوم ونحاس وتيتانيوم — ألواح ومواسير وعمدان وفلانشات، وتقطيع حسب المقاس.</p>' +
+        '<a href="https://wa.me/201000560528" target="_blank" rel="noopener">كلمنا على واتساب</a>';
+      document.body.appendChild(d);
     }, 1500);
   });
 </script>
