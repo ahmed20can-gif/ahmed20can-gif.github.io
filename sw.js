@@ -4,7 +4,7 @@
    BUILD is injected by the build script; bumping it ships a new
    cache generation and drops the old one on activate.
    ============================================================ */
-const BUILD = '2c022ed8';
+const BUILD = 'occ1-2c022ed8';
 const PREFIX = 'elsab-';
 const SHELL_CACHE = PREFIX + 'shell-' + BUILD;
 const DATA_CACHE = PREFIX + 'data-' + BUILD;
@@ -24,6 +24,7 @@ const SHELL = [
   '/assets/app.js',
   '/assets/art.js',
   '/assets/offline.js',
+  '/assets/occasions.js',
   '/img/icon-32.png',
   '/img/icon-64.png',
   '/img/icon-180.png',
